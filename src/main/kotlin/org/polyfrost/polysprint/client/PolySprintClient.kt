@@ -100,7 +100,7 @@ object PolySprintClient {
             if (PolySprintConfig.isEnabled && PolySprintConfig.toggleSneakState && PolySprintConfig.unsneakOnFlightStart) {
                 PolySprintConfig.invertToggleSneakState()
             }
-        } else if (isFlyBoostEnabled()) {
+        } else if (isFlyBoostEnabled() && isToggleSprintEnabled) {
             PolySprintConfig.resyncSprintKeyState()
         }
     }
