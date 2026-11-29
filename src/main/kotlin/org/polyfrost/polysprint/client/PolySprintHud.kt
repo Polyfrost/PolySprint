@@ -184,11 +184,14 @@ class PolySprintHud : TextHud(
                 sb.append(flying)
 
                 if (isSprinting && config.showSprintTextWhileFlying) {
-                    sb.append(" + ${getSprintText(config)}")
+                    val sprintText = getSprintText(config)
+                    if (sb.isNotEmpty() && sprintText.isNotEmpty()) sb.append(" + ")
+                    sb.append(sprintText)
                 }
 
                 if (isFlyBoosting()) {
-                    sb.append(' ').append(config.flyBoostAmount.fix(2)).append(flyBoostText)
+                    if (sb.isNotEmpty()) sb.append(' ')
+                    sb.append(config.flyBoostAmount.fix(2)).append(flyBoostText)
                 }
             }
         } else if (isRiding) {
