@@ -61,7 +61,7 @@ fun isSprintingToggled(keyBinding: KeyMapping, original: Boolean): Boolean {
 
 fun isSprintToggleActive(): Boolean {
     return !isScreenOpen() && PolySprintConfig.isEnabled &&
-            isToggleSprintEnabled && PolySprintConfig.toggleSprintState
+            isToggleSprintEnabled && PolySprintConfig.sprintToggled
 }
 
 // Vanilla releases the sprint and sneak toggles while a screen is open and restores them once it closes,

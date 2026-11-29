@@ -62,6 +62,15 @@ object PolySprintConfig : Config(
     var toggleSneakState = false
 
     @Switch(
+        title = "Always Sprint",
+        subcategory = "Toggle Sprint"
+    )
+    var alwaysSprint = false
+
+    val sprintToggled: Boolean
+        get() = toggleSprintState || alwaysSprint
+
+    @Switch(
         title = "Separate Keybind for Toggle Sprint",
         subcategory = "Toggle Sprint",
         description = "Use a separate keybind for Toggle Sprint."
@@ -156,6 +165,10 @@ object PolySprintConfig : Config(
         addDependency("keybindToggleSprintKey", "keybindToggleSprint")
         addDependency("sprintKeyCancelsToggle", "toggleSprint")
         addDependency("sprintKeyCancelsToggle", "keybindToggleSprint")
+        addDependency("alwaysSprint", "toggleSprint")
+        hideIf("keybindToggleSprint") { alwaysSprint }
+        hideIf("keybindToggleSprintKey") { alwaysSprint }
+        hideIf("sprintKeyCancelsToggle") { alwaysSprint }
 
         addDependency("keybindToggleSneak", "toggleSneak")
         addDependency("keybindToggleSneakKey", "toggleSneak")
@@ -167,6 +180,10 @@ object PolySprintConfig : Config(
 
         addCallback("toggleSprint") { syncToggleSprintToVanilla() }
         addCallback("toggleSneak") { syncToggleSneakToVanilla() }
+        // 1.21.10+ resyncs the key when the screen closes
+        //? if <1.21.10 {
+        /*addCallback("alwaysSprint") { if (isEnabled && isToggleSprintEnabled) resyncSprintKeyState() }
+        *///?}
 
         addCallback("keybindToggleSprintKey") { refreshSprintKeybind() }
         addCallback("keybindToggleSneakKey") { refreshSneakKeybind() }
@@ -252,7 +269,7 @@ object PolySprintConfig : Config(
     fun resyncSprintKeyState() {
         //? if > 1.8.9 {
         val options = Minecraft.getInstance().options ?: return
-        (options.keySprint as StickyKeyBindingSetter).`polySprint$toggle`(toggleSprintState)
+        (options.keySprint as StickyKeyBindingSetter).`polySprint$toggle`(sprintToggled)
         //?}
     }
 
@@ -264,6 +281,7 @@ object PolySprintConfig : Config(
     }
 
     fun invertToggleSprintState() {
+        if (alwaysSprint) return
         toggleSprintState = !toggleSprintState
         //? if > 1.8.9 {
         (Minecraft.getInstance().options.keySprint as StickyKeyBindingSetter).`polySprint$toggle`(PolySprintConfig.toggleSprintState)

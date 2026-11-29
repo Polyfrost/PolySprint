@@ -204,7 +204,7 @@ class PolySprintHud : TextHud(
             } else {
                 sb.append(sneak)
             }
-        } else if (isSprinting || (config.isEnabled && isToggleSprintEnabled && config.toggleSprintState)) {
+        } else if (isSprinting || (config.isEnabled && isToggleSprintEnabled && config.sprintToggled)) {
             sb.append(getSprintText(config))
         }
 
@@ -223,7 +223,7 @@ class PolySprintHud : TextHud(
 
     private fun getSprintText(config: PolySprintConfig): String {
         if (PolySprintClient.isSprintHeld) return sprintHeld
-        if (config.isEnabled && isToggleSprintEnabled && config.toggleSprintState) return sprintToggle
+        if (config.isEnabled && isToggleSprintEnabled && config.sprintToggled) return sprintToggle
         return sprint
     }
 
