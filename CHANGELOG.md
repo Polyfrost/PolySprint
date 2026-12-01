@@ -1,3 +1,8 @@
+## 1.3.6
+- Added Always Sprint
+- Added an option for your normal sprint/sneak key to untoggle
+- Fixed a bug with flying HUD text
+
 ## 1.3.5
 - Updated to OneConfig 1.8.0
 
