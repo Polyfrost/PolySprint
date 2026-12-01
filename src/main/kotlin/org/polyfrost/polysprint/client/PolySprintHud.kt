@@ -184,11 +184,14 @@ class PolySprintHud : TextHud(
                 sb.append(flying)
 
                 if (isSprinting && config.showSprintTextWhileFlying) {
-                    sb.append(" + ${getSprintText(config)}")
+                    val sprintText = getSprintText(config)
+                    if (sb.isNotEmpty() && sprintText.isNotEmpty()) sb.append(" + ")
+                    sb.append(sprintText)
                 }
 
                 if (isFlyBoosting()) {
-                    sb.append(' ').append(config.flyBoostAmount.fix(2)).append(flyBoostText)
+                    if (sb.isNotEmpty()) sb.append(' ')
+                    sb.append(config.flyBoostAmount.fix(2)).append(flyBoostText)
                 }
             }
         } else if (isRiding) {
@@ -201,7 +204,7 @@ class PolySprintHud : TextHud(
             } else {
                 sb.append(sneak)
             }
-        } else if (isSprinting || (config.isEnabled && isToggleSprintEnabled && config.toggleSprintState)) {
+        } else if (isSprinting || (config.isEnabled && isToggleSprintEnabled && config.sprintToggled)) {
             sb.append(getSprintText(config))
         }
 
@@ -220,7 +223,7 @@ class PolySprintHud : TextHud(
 
     private fun getSprintText(config: PolySprintConfig): String {
         if (PolySprintClient.isSprintHeld) return sprintHeld
-        if (config.isEnabled && isToggleSprintEnabled && config.toggleSprintState) return sprintToggle
+        if (config.isEnabled && isToggleSprintEnabled && config.sprintToggled) return sprintToggle
         return sprint
     }
 

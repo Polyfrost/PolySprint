@@ -100,7 +100,7 @@ object PolySprintClient {
             if (PolySprintConfig.isEnabled && PolySprintConfig.toggleSneakState && PolySprintConfig.unsneakOnFlightStart) {
                 PolySprintConfig.invertToggleSneakState()
             }
-        } else if (isFlyBoostEnabled()) {
+        } else if (isFlyBoostEnabled() && isToggleSprintEnabled) {
             PolySprintConfig.resyncSprintKeyState()
         }
     }
@@ -124,18 +124,20 @@ object PolySprintClient {
 
         if (!isFlyBoostUsingSprintKey()
             && isToggleSprintEnabled
-            && !PolySprintConfig.keybindToggleSprint
             && sprintPhysicallyDown
             && !sprintLastPhysicallyDown
+            && (!PolySprintConfig.keybindToggleSprint
+                || (PolySprintConfig.sprintKeyCancelsToggle && PolySprintConfig.toggleSprintState))
         ) PolySprintConfig.invertToggleSprintState()
 
         sprintLastPhysicallyDown = sprintPhysicallyDown
         isSprintHeld = (!isToggleSprintEnabled || PolySprintConfig.keybindToggleSprint) && sprintPhysicallyDown
 
         if (isToggleSneakEnabled
-            && !PolySprintConfig.keybindToggleSneak
             && sneakPhysicallyDown
             && !sneakLastPhysicallyDown
+            && (!PolySprintConfig.keybindToggleSneak
+                || (PolySprintConfig.sneakKeyCancelsToggle && PolySprintConfig.toggleSneakState))
         ) PolySprintConfig.invertToggleSneakState()
 
         sneakLastPhysicallyDown = sneakPhysicallyDown
