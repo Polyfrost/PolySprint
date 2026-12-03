@@ -45,9 +45,18 @@ val isToggleSneakEnabled: Boolean
         return PolySprintConfig.toggleSneak
     }
 
+// With this on, the sprint key sprints while it is down and only a quick tap toggles
+val isHoldSprintEnabled: Boolean
+    get() = PolySprintConfig.isEnabled && PolySprintConfig.holdSprintKeyToSprint &&
+            !PolySprintConfig.keybindToggleSprint && !PolySprintConfig.alwaysSprint && isToggleSprintEnabled
+
 fun isSprintingToggled(keyBinding: KeyMapping, original: Boolean): Boolean {
     if (isSprintToggleActive()) {
         return true
+    }
+
+    if (isHoldSprintEnabled) {
+        return !isScreenOpen() && PolySprintClient.isKeyPhysicallyDown(keyBinding)
     }
 
     // Vanilla sticky toggleSprint stays on so KeyMapping#isDown reports the toggle and not the press
