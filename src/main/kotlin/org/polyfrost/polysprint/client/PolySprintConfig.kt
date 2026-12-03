@@ -101,6 +101,23 @@ object PolySprintConfig : Config(
     var sprintKeyCancelsToggle = false
 
     @Switch(
+        title = "Hold Sprint Key to Sprint",
+        subcategory = "Toggle Sprint",
+        description = "Your normal sprint key sprints while held and toggles on a tap."
+    )
+    var holdSprintKeyToSprint = false
+
+    @JvmStatic @Slider(
+        title = "Tap Time",
+        subcategory = "Toggle Sprint",
+        description = "How long, in milliseconds, a press can last and still count as a tap.",
+        min = 50.0F,
+        max = 500.0F,
+        step = 10.0F
+    )
+    var holdSprintTapMs = 250.0F
+
+    @Switch(
         title = "Separate Keybind for Toggle Sneak",
         subcategory = "Toggle Sneak",
         description = "Use a separate keybind for Toggle Sneak."
@@ -169,6 +186,12 @@ object PolySprintConfig : Config(
         hideIf("keybindToggleSprint") { alwaysSprint }
         hideIf("keybindToggleSprintKey") { alwaysSprint }
         hideIf("sprintKeyCancelsToggle") { alwaysSprint }
+
+        addDependency("holdSprintKeyToSprint", "toggleSprint")
+        addDependency("holdSprintTapMs", "toggleSprint")
+        addDependency("holdSprintTapMs", "holdSprintKeyToSprint")
+        hideIf("holdSprintKeyToSprint") { alwaysSprint || keybindToggleSprint }
+        hideIf("holdSprintTapMs") { alwaysSprint || keybindToggleSprint }
 
         addDependency("keybindToggleSneak", "toggleSneak")
         addDependency("keybindToggleSneakKey", "toggleSneak")
