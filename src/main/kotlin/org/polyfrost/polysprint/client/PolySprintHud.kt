@@ -18,10 +18,23 @@
 
 package org.polyfrost.polysprint.client
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
 import net.minecraft.client.Minecraft
+import org.polyfrost.compose.composables.NodeBox
+import org.polyfrost.compose.composables.NodeCanvas
+import org.polyfrost.compose.composables.NodeRow
+import org.polyfrost.compose.composables.PolyModifier
+import org.polyfrost.compose.composables.align
+import org.polyfrost.compose.composables.padding
+import org.polyfrost.compose.composables.size
+import org.polyfrost.compose.layout.PolyInsets
+import org.polyfrost.compose.render.PolyColor
+import org.polyfrost.oneconfig.api.config.v1.annotations.Dropdown
 import org.polyfrost.oneconfig.api.config.v1.annotations.Include
 import org.polyfrost.oneconfig.api.config.v1.annotations.Text
 import org.polyfrost.oneconfig.api.event.v1.eventHandler
+import org.polyfrost.oneconfig.api.hud.v1.Hud
 import org.polyfrost.oneconfig.api.hud.v1.HudManager
 import org.polyfrost.oneconfig.api.hud.v1.TextHud
 import org.polyfrost.polyui.unit.fix
@@ -44,6 +57,16 @@ class PolySprintHud : TextHud(
     init {
         brackets = true
     }
+
+    @Dropdown(
+        title = "Display Mode",
+        category = "Display",
+        options = ["Text", "Icons"]
+    )
+    var displayMode = DISPLAY_TEXT
+
+    @Transient
+    private var icons = mutableStateOf(emptyList<StateIcon>())
 
     @Text(
         title = "Descending Held Text",
@@ -144,6 +167,8 @@ class PolySprintHud : TextHud(
             hiddenMigrated = true
         }
 
+        if (isReal) updateWhenChanged("displayMode")
+
         eventHandler { event: SprintStateEvent.Start ->
             when (event.type) {
                 SprintStateEvent.Type.SNEAK -> isSneaking = true
@@ -213,10 +238,84 @@ class PolySprintHud : TextHud(
             sb.append(sprintToggle)
         }
 
+        val shown = if (displayMode == DISPLAY_TEXT) {
+            emptyList()
+        } else {
+            activeIcons(config).ifEmpty { if (!hasText && HudManager.isEditing) listOf(StateIcon.SPRINT) else emptyList() }
+        }
+        if (shown != icons.value) {
+            icons.value = shown
+            contentChanged()
+        }
+
         return sb.toString()
     }
 
-    override fun shouldShow(): Boolean = hasText
+    private fun activeIcons(config: PolySprintConfig): List<StateIcon> {
+        val icons = ArrayList<StateIcon>(2)
+        if (isRiding && !isFlying) return icons
+        if (isFlying) {
+            if (isSneaking && !isJumpHeld()) {
+                icons.add(StateIcon.FLY)
+                icons.add(StateIcon.SNEAK)
+            } else {
+                if (isFlyBoosting()) return icons
+                icons.add(StateIcon.FLY)
+                if (isSprinting && config.showSprintTextWhileFlying) icons.add(StateIcon.SPRINT)
+            }
+        } else {
+            if (isSprinting || (config.isEnabled && isToggleSprintEnabled && config.sprintToggled)) {
+                icons.add(StateIcon.SPRINT)
+            }
+            if (isSneaking || (config.isEnabled && isToggleSneakEnabled && config.toggleSneakState)) {
+                icons.add(StateIcon.SNEAK)
+            }
+        }
+        return icons
+    }
+
+    @Composable
+    override fun Content() {
+        val shown = icons.value
+        if (shown.isEmpty()) {
+            super.Content()
+            return
+        }
+
+        val scale = textScale
+        val color = PolyColor(textColor, textChroma, textChromaSpeed)
+
+        val padInsets = PolyInsets(padLeft, padTop, padRight, padBottom)
+        val isStaticValid = staticWidth && staticW > 0f && staticH > 0f
+        val outerModifier =
+            if (isStaticValid) hudBackground().size(staticW, staticH).padding(padInsets)
+            else hudBackground().padding(padInsets)
+
+        NodeBox(modifier = outerModifier) {
+            NodeRow(gap = ICON_GAP * scale, modifier = if (isStaticValid) PolyModifier.align(alignment) else PolyModifier) {
+                for (icon in shown) {
+                    StateIconCanvas(icon, color, showShadow, scale)
+                }
+            }
+        }
+    }
+
+    @Composable
+    private fun StateIconCanvas(icon: StateIcon, color: PolyColor, shadow: Boolean, scale: Float) {
+        val size = StateIcon.SIZE * scale
+        NodeCanvas(PolyModifier.size(size, size), color.chroma) { x, y, _, _ ->
+            if (shadow) {
+                icon.draw(this, x + scale, y + scale, scale, PolyColor(vanillaShadow(color.argb)))
+            }
+            icon.draw(this, x, y, scale, color)
+        }
+    }
+
+    override fun clone(): Hud = (super.clone() as PolySprintHud).also {
+        it.icons = mutableStateOf(emptyList())
+    }
+
+    override fun shouldShow(): Boolean = hasText || icons.value.isNotEmpty()
 
     private fun isJumpHeld(): Boolean =
         PolySprintClient.isKeyPhysicallyDown(Minecraft.getInstance().options.keyJump)
@@ -228,4 +327,11 @@ class PolySprintHud : TextHud(
     }
 
     override fun defaultPosition(): Pair<Float, Float> = 10f to 10f
+
+    private companion object {
+        const val DISPLAY_TEXT = 0
+        const val ICON_GAP = 2f
+
+        fun vanillaShadow(argb: Int): Int = (argb and 0xFCFCFC shr 2) or (argb and 0xFF000000.toInt())
+    }
 }
