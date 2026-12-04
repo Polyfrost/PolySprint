@@ -23,9 +23,7 @@ import androidx.compose.runtime.mutableStateOf
 import net.minecraft.client.Minecraft
 import org.polyfrost.compose.composables.NodeBox
 import org.polyfrost.compose.composables.NodeCanvas
-import org.polyfrost.compose.composables.NodeMcText
 import org.polyfrost.compose.composables.NodeRow
-import org.polyfrost.compose.composables.NodeText
 import org.polyfrost.compose.composables.PolyModifier
 import org.polyfrost.compose.composables.align
 import org.polyfrost.compose.composables.padding
@@ -36,7 +34,6 @@ import org.polyfrost.oneconfig.api.config.v1.annotations.Dropdown
 import org.polyfrost.oneconfig.api.config.v1.annotations.Include
 import org.polyfrost.oneconfig.api.config.v1.annotations.Text
 import org.polyfrost.oneconfig.api.event.v1.eventHandler
-import org.polyfrost.oneconfig.api.hud.v1.Font
 import org.polyfrost.oneconfig.api.hud.v1.Hud
 import org.polyfrost.oneconfig.api.hud.v1.HudManager
 import org.polyfrost.oneconfig.api.hud.v1.TextHud
@@ -64,12 +61,12 @@ class PolySprintHud : TextHud(
     @Dropdown(
         title = "Display Mode",
         category = "Display",
-        options = ["Text", "Icons", "Icons and Text"]
+        options = ["Text", "Icons"]
     )
     var displayMode = DISPLAY_TEXT
 
     @Transient
-    private var iconFrame = mutableStateOf(IconFrame.EMPTY)
+    private var icons = mutableStateOf(emptyList<StateIcon>())
 
     @Text(
         title = "Descending Held Text",
@@ -241,31 +238,32 @@ class PolySprintHud : TextHud(
             sb.append(sprintToggle)
         }
 
-        val text = sb.toString()
-        val frame = if (displayMode == DISPLAY_TEXT) {
-            IconFrame.EMPTY
+        val shown = if (displayMode == DISPLAY_TEXT) {
+            emptyList()
         } else {
-            val icons = if (!hasText && HudManager.isEditing) listOf(StateIcon.SPRINT) else activeIcons(config)
-            IconFrame(displayMode, icons, decorate(concat(prefix, text, suffix)))
+            activeIcons(config).ifEmpty { if (!hasText && HudManager.isEditing) listOf(StateIcon.SPRINT) else emptyList() }
         }
-        if (frame != iconFrame.value) {
-            iconFrame.value = frame
+        if (shown != icons.value) {
+            icons.value = shown
             contentChanged()
         }
 
-        return text
+        return sb.toString()
     }
 
     private fun activeIcons(config: PolySprintConfig): List<StateIcon> {
         val icons = ArrayList<StateIcon>(2)
+        if (isRiding && !isFlying) return icons
         if (isFlying) {
-            icons.add(StateIcon.FLY)
             if (isSneaking && !isJumpHeld()) {
+                icons.add(StateIcon.FLY)
                 icons.add(StateIcon.SNEAK)
-            } else if (isSprinting && config.showSprintTextWhileFlying) {
-                icons.add(StateIcon.SPRINT)
+            } else {
+                if (isFlyBoosting()) return icons
+                icons.add(StateIcon.FLY)
+                if (isSprinting && config.showSprintTextWhileFlying) icons.add(StateIcon.SPRINT)
             }
-        } else if (!isRiding) {
+        } else {
             if (isSprinting || (config.isEnabled && isToggleSprintEnabled && config.sprintToggled)) {
                 icons.add(StateIcon.SPRINT)
             }
@@ -278,16 +276,14 @@ class PolySprintHud : TextHud(
 
     @Composable
     override fun Content() {
-        val frame = iconFrame.value
-        if (frame.mode == DISPLAY_TEXT || frame.icons.isEmpty()) {
+        val shown = icons.value
+        if (shown.isEmpty()) {
             super.Content()
             return
         }
 
         val scale = textScale
         val color = PolyColor(textColor, textChroma, textChromaSpeed)
-        val outline = if (showShadow && fullShadow) PolyColor(shadowColor, shadowChroma, shadowChromaSpeed) else null
-        val shadow = showShadow && !fullShadow
 
         val padInsets = PolyInsets(padLeft, padTop, padRight, padBottom)
         val isStaticValid = staticWidth && staticW > 0f && staticH > 0f
@@ -297,55 +293,18 @@ class PolySprintHud : TextHud(
 
         NodeBox(modifier = outerModifier) {
             NodeRow(gap = ICON_GAP * scale, modifier = if (isStaticValid) PolyModifier.align(alignment) else PolyModifier) {
-                for (icon in frame.icons) {
-                    StateIconCanvas(icon, color, outline, shadow, scale)
-                }
-                if (frame.mode == DISPLAY_ICONS_AND_TEXT && frame.text.isNotEmpty()) {
-                    StyledText(frame.text, color, outline, shadow, scale)
+                for (icon in shown) {
+                    StateIconCanvas(icon, color, showShadow, scale)
                 }
             }
         }
     }
 
     @Composable
-    private fun StyledText(text: String, color: PolyColor, outline: PolyColor?, shadow: Boolean, scale: Float) {
-        val cased = when (caseType) {
-            1 -> text.uppercase()
-            2 -> text.lowercase()
-            else -> text
-        }
-        if (font == Font.Poppins) {
-            NodeText(
-                text = cased,
-                color = color,
-                fontSize = 8f * scale,
-                shadow = showShadow,
-                shadowColor = PolyColor(shadowColor, shadowChroma, shadowChromaSpeed),
-                shadowOffset = shadowOffsetX,
-                font = getPoppinsFontName(),
-            )
-        } else {
-            val head = buildString {
-                if (textBold) append("§l")
-                if (textItalic) append("§o")
-                if (textUnderline) append("§n")
-            }
-            val tail = if (head.isNotEmpty()) "§r" else ""
-            NodeMcText(head + cased + tail, outline, color, shadow, scale)
-        }
-    }
-
-    @Composable
-    private fun StateIconCanvas(icon: StateIcon, color: PolyColor, outline: PolyColor?, shadow: Boolean, scale: Float) {
+    private fun StateIconCanvas(icon: StateIcon, color: PolyColor, shadow: Boolean, scale: Float) {
         val size = StateIcon.SIZE * scale
-        val live = color.chroma || outline?.chroma == true
-        NodeCanvas(PolyModifier.size(size, size), live) { x, y, _, _ ->
-            if (outline != null) {
-                icon.draw(this, x - scale, y, scale, outline)
-                icon.draw(this, x + scale, y, scale, outline)
-                icon.draw(this, x, y - scale, scale, outline)
-                icon.draw(this, x, y + scale, scale, outline)
-            } else if (shadow) {
+        NodeCanvas(PolyModifier.size(size, size), color.chroma) { x, y, _, _ ->
+            if (shadow) {
                 icon.draw(this, x + scale, y + scale, scale, PolyColor(vanillaShadow(color.argb)))
             }
             icon.draw(this, x, y, scale, color)
@@ -353,10 +312,10 @@ class PolySprintHud : TextHud(
     }
 
     override fun clone(): Hud = (super.clone() as PolySprintHud).also {
-        it.iconFrame = mutableStateOf(IconFrame.EMPTY)
+        it.icons = mutableStateOf(emptyList())
     }
 
-    override fun shouldShow(): Boolean = hasText
+    override fun shouldShow(): Boolean = hasText || icons.value.isNotEmpty()
 
     private fun isJumpHeld(): Boolean =
         PolySprintClient.isKeyPhysicallyDown(Minecraft.getInstance().options.keyJump)
@@ -369,15 +328,8 @@ class PolySprintHud : TextHud(
 
     override fun defaultPosition(): Pair<Float, Float> = 10f to 10f
 
-    private data class IconFrame(val mode: Int, val icons: List<StateIcon>, val text: String) {
-        companion object {
-            val EMPTY = IconFrame(DISPLAY_TEXT, emptyList(), "")
-        }
-    }
-
     private companion object {
         const val DISPLAY_TEXT = 0
-        const val DISPLAY_ICONS_AND_TEXT = 2
         const val ICON_GAP = 2f
 
         fun vanillaShadow(argb: Int): Int = (argb and 0xFCFCFC shr 2) or (argb and 0xFF000000.toInt())
