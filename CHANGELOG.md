@@ -1,3 +1,6 @@
+## Unreleased changes
+- Updated to OneConfig 1.11.0
+
 ## 1.3.6
 - Added Always Sprint
 - Added an option for your normal sprint/sneak key to untoggle
