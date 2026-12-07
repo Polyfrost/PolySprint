@@ -300,7 +300,12 @@ class PolySprintHud : TextHud(
                 for (icon in shown) {
                     if (icon.isSprite) {
                         val size = icon.size * scale
-                        NodeMcSprite(SPEED_SPRITE, size, size, kind = SPEED_SPRITE_KIND, region = SPEED_SPRITE_REGION)
+                        NodeMcSprite(
+                            SPEED_SPRITE, size, size,
+                            kind = SPEED_SPRITE_KIND,
+                            region = SPEED_SPRITE_REGION,
+                            tint = (color.argb and 0xFF000000.toInt()) or 0xFFFFFF,
+                        )
                     } else {
                         StateIconCanvas(icon, color, showShadow, scale, rowHeight)
                     }
