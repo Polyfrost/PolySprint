@@ -29,6 +29,9 @@ import org.polyfrost.compose.composables.align
 import org.polyfrost.compose.composables.padding
 import org.polyfrost.compose.composables.size
 import org.polyfrost.compose.layout.PolyInsets
+import org.polyfrost.compose.minecraft.mc.McSpriteKind
+import org.polyfrost.compose.minecraft.mc.McSpriteRegion
+import org.polyfrost.compose.minecraft.mc.NodeMcSprite
 import org.polyfrost.compose.render.PolyColor
 import org.polyfrost.oneconfig.api.config.v1.annotations.Dropdown
 import org.polyfrost.oneconfig.api.config.v1.annotations.Include
@@ -291,23 +294,30 @@ class PolySprintHud : TextHud(
             if (isStaticValid) hudBackground().size(staticW, staticH).padding(padInsets)
             else hudBackground().padding(padInsets)
 
+        val rowHeight = shown.maxOf { it.size } * scale
         NodeBox(modifier = outerModifier) {
             NodeRow(gap = ICON_GAP * scale, modifier = if (isStaticValid) PolyModifier.align(alignment) else PolyModifier) {
                 for (icon in shown) {
-                    StateIconCanvas(icon, color, showShadow, scale)
+                    if (icon.isSprite) {
+                        val size = icon.size * scale
+                        NodeMcSprite(SPEED_SPRITE, size, size, kind = SPEED_SPRITE_KIND, region = SPEED_SPRITE_REGION)
+                    } else {
+                        StateIconCanvas(icon, color, showShadow, scale, rowHeight)
+                    }
                 }
             }
         }
     }
 
     @Composable
-    private fun StateIconCanvas(icon: StateIcon, color: PolyColor, shadow: Boolean, scale: Float) {
-        val size = StateIcon.SIZE * scale
-        NodeCanvas(PolyModifier.size(size, size), color.chroma) { x, y, _, _ ->
+    private fun StateIconCanvas(icon: StateIcon, color: PolyColor, shadow: Boolean, scale: Float, rowHeight: Float) {
+        val size = icon.size * scale
+        NodeCanvas(PolyModifier.size(size, rowHeight), color.chroma) { x, y, _, _ ->
+            val top = y + (rowHeight - size) / 2f
             if (shadow) {
-                icon.draw(this, x + scale, y + scale, scale, PolyColor(vanillaShadow(color.argb)))
+                icon.draw(this, x + scale, top + scale, scale, PolyColor(vanillaShadow(color.argb)))
             }
-            icon.draw(this, x, y, scale, color)
+            icon.draw(this, x, top, scale, color)
         }
     }
 
@@ -331,6 +341,16 @@ class PolySprintHud : TextHud(
     private companion object {
         const val DISPLAY_TEXT = 0
         const val ICON_GAP = 2f
+
+        //? if > 1.8.9 {
+        const val SPEED_SPRITE = "minecraft:mob_effect/speed"
+        val SPEED_SPRITE_KIND = McSpriteKind.AtlasSprite
+        val SPEED_SPRITE_REGION = McSpriteRegion.FULL
+        //?} else {
+        /*const val SPEED_SPRITE = "minecraft:textures/gui/container/inventory"
+        val SPEED_SPRITE_KIND = McSpriteKind.Texture
+        val SPEED_SPRITE_REGION = McSpriteRegion(0f, 198f, 18f, 18f, 256f, 256f)
+        *///?}
 
         fun vanillaShadow(argb: Int): Int = (argb and 0xFCFCFC shr 2) or (argb and 0xFF000000.toInt())
     }

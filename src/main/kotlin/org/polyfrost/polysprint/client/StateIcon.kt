@@ -21,18 +21,10 @@ package org.polyfrost.polysprint.client
 import org.polyfrost.compose.render.PolyColor
 import org.polyfrost.compose.render.RenderContext
 
-enum class StateIcon(vararg rows: String) {
-    SPRINT(
-        ".....##.",
-        ".....##.",
-        "..#####.",
-        ".#..##.#",
-        "....##..",
-        "...#..#.",
-        "..#...#.",
-        ".#....##",
-    ),
+enum class StateIcon(val size: Int, vararg rows: String) {
+    SPRINT(18),
     SNEAK(
+        8,
         "........",
         "...##...",
         "...##...",
@@ -43,6 +35,7 @@ enum class StateIcon(vararg rows: String) {
         ".##..##.",
     ),
     FLY(
+        8,
         "...##...",
         "..####..",
         ".######.",
@@ -52,6 +45,8 @@ enum class StateIcon(vararg rows: String) {
         "...##...",
         "...##...",
     );
+
+    val isSprite: Boolean = rows.isEmpty()
 
     private val runs: IntArray = buildList {
         rows.forEachIndexed { row, line ->
@@ -74,9 +69,5 @@ enum class StateIcon(vararg rows: String) {
         for (i in runs.indices step 3) {
             ctx.rect(x + runs[i] * pixel, y + runs[i + 1] * pixel, runs[i + 2] * pixel, pixel, color)
         }
-    }
-
-    companion object {
-        const val SIZE = 8
     }
 }
