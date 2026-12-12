@@ -20,8 +20,11 @@
 
 package org.polyfrost.polysprint.client
 
+import net.hypixel.data.type.GameType
 import net.minecraft.client.KeyMapping
 import net.minecraft.client.Minecraft
+import org.polyfrost.oneconfig.api.hypixel.v1.HypixelUtils
+import kotlin.jvm.optionals.getOrNull
 
 val isToggleSprintEnabled: Boolean
     get() {
@@ -110,10 +113,8 @@ fun isFlyBoostEnabled(): Boolean {
 
     return PolySprintConfig.isEnabled &&
         PolySprintConfig.toggleFlyBoost &&
-        //? if > 1.8.9 {
-        !client.isMultiplayerServer()
-        //?} else
-        //client.isLocalServer
+        // Housing has relaxed anticheat; attempting to use fly boost in Build Battle triggers anticheat lagbacks
+        (!HypixelUtils.isHypixel() || HypixelUtils.getLocation().gameType.getOrNull() == GameType.HOUSING)
 }
 
 fun isFlyBoostUsingSprintKey(): Boolean {
