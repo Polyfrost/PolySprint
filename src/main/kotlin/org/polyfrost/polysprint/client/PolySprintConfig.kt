@@ -302,9 +302,9 @@ object PolySprintConfig : Config(
     private val savePending = AtomicBoolean(false)
 
     private fun saveAsync() {
-        if (!savePending.compareAndSet(false, true)) return
+        if (savePending.getAndSet(true)) return
         Multithreading.submit {
-            savePending.set(false)
+            savePending.getAndSet(false)
             save()
         }
     }
