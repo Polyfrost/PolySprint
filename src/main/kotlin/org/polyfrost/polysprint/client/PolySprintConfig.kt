@@ -233,7 +233,7 @@ object PolySprintConfig : Config(
         toggleSprint = vanillaToggleSprint
 
         if (persist && changed) {
-            save()
+            saveAsync()
         }
         //?}
     }
@@ -247,7 +247,7 @@ object PolySprintConfig : Config(
         toggleSneak = vanillaToggleSneak
 
         if (persist && changed) {
-            save()
+            saveAsync()
         }
         //?}
     }
