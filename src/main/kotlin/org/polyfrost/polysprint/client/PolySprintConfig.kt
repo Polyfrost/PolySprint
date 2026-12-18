@@ -50,7 +50,7 @@ object PolySprintConfig : Config(
     )
     var toggleSneak = false
 
-    @JvmStatic @Switch(title = "Disable W-Tap Sprint")
+    @JvmStatic @Switch(title = "No Double-Tap W to Sprint", description = "Stops double-tapping W from making you sprint.")
     var disableWTapSprint = false
 
     @JvmField
