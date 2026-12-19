@@ -31,7 +31,8 @@ import org.spongepowered.asm.mixin.injection.At;
 
 @Mixin(KeyboardInput.class)
 public abstract class Mixin_SprintEvent {
-    @Unique private boolean polysprint$sneaking = false;
+    @Unique
+    private boolean polysprint$sneaking = false;
 
     // tick reads isDown for forward back left right jump then sneak so ordinal 5 is the sneak read
     @WrapOperation(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/KeyMapping;isDown()Z", ordinal = 5))
