@@ -10,6 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Listed Minecraft 26.4.1 as supported on Modrinth and CurseForge
+- Updated to OneConfig 1.12.1
+- Raised the minimum Fabric Loader version to 0.19.5
 
 ## [1.3.8] - 2026-12-12
 
