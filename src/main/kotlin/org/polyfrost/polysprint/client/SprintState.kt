@@ -64,7 +64,7 @@ fun isSprintingToggled(keyBinding: KeyMapping, original: Boolean): Boolean {
 
 fun isSprintToggleActive(): Boolean {
     return !isScreenOpen() && PolySprintConfig.isEnabled &&
-            isToggleSprintEnabled && PolySprintConfig.sprintToggled
+        isToggleSprintEnabled && PolySprintConfig.sprintToggled
 }
 
 fun isSneakToggleActive(): Boolean {
@@ -107,7 +107,6 @@ fun isSneakingToggled(keyBinding: KeyMapping, wrapped: Boolean): Boolean {
 
     return isSneakToggleActive()
 }
-
 
 fun isFlyBoostEnabled(): Boolean {
     val client = Minecraft.getInstance()
