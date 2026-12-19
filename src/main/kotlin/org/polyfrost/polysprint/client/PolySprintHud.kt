@@ -24,7 +24,6 @@ import org.polyfrost.oneconfig.api.config.v1.annotations.Text
 import org.polyfrost.oneconfig.api.event.v1.eventHandler
 import org.polyfrost.oneconfig.api.hud.v1.HudManager
 import org.polyfrost.oneconfig.api.hud.v1.TextHud
-import org.polyfrost.polyui.unit.fix
 
 class PolySprintHud : TextHud(
     id = "togglesprint.json",
@@ -191,7 +190,7 @@ class PolySprintHud : TextHud(
 
                 if (isFlyBoosting()) {
                     if (sb.isNotEmpty()) sb.append(' ')
-                    sb.append(config.flyBoostAmount.fix(2)).append(flyBoostText)
+                    sb.append(config.flyBoostAmount).append(flyBoostText)
                 }
             }
         } else if (isRiding) {

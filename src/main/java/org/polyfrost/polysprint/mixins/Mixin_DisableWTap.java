@@ -28,7 +28,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(LocalPlayer.class)
 public abstract class Mixin_DisableWTap {
-    @Shadow protected int sprintTriggerTime;
+    @Shadow
+    protected int sprintTriggerTime;
 
     //~ if = 1.8.9 'tick' -> 'aiStep'
     @Inject(method = "tick", at = @At("HEAD"))
