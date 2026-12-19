@@ -29,7 +29,7 @@ import net.minecraft.client.player.ClientInput;
 //?} else {
 /*import net.minecraft.client.entity.living.player.ClientPlayerEntity;
 import net.minecraft.client.entity.living.player.Input;
-import net.minecraft.world.World;
+import net.minecraft.world.level.Level;
 *///?}
 import net.minecraft.client.player.LocalPlayer;
 import org.polyfrost.polysprint.client.PolySprintConfig;
@@ -97,7 +97,7 @@ public abstract class Mixin_SetFlyBoost extends AbstractClientPlayer {
 public abstract class Mixin_SetFlyBoost extends ClientPlayerEntity {
     @Shadow public Input input;
 
-    public Mixin_SetFlyBoost(World world, GameProfile profile) {
+    public Mixin_SetFlyBoost(Level world, GameProfile profile) {
         super(world, profile);
     }
 

@@ -173,7 +173,9 @@ object PolySprintClient {
                 /*GLFW.glfwGetMouseButton(Minecraft.getInstance().window.window, key.value) == GLFW.GLFW_PRESS
                 *///?}
 
-            else -> false
+            // Mojang's nullness annotations only cover the key type from 1.21.11
+            //? if < 1.21.11
+            //null -> false
         }
         //?} else {
         /*return if (keyCode < 0) {
