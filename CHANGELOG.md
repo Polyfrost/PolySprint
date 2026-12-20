@@ -231,7 +231,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added the ability to boost speed while flying, except on Hypixel
 - Added the ability to reset all HUD text
 
-## [1.0.0] - 2022-11-16
+## [1.0.0] - 2023-11-24
 
 ### Added
 
