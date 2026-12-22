@@ -10,5 +10,4 @@ polyfrost {
         legacyNames()
         classTweakerNamed()
     }
-    format { ratchetFrom = "origin/main" }
 }
