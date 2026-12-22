@@ -22,6 +22,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
 //? if = 1.8.9 {
 /*import net.minecraft.world.entity.LivingEntity;
+import org.jspecify.annotations.Nullable;
 import org.polyfrost.oneconfig.api.event.v1.events.Event;
 *///?}
 import org.polyfrost.oneconfig.api.event.v1.EventManager;
@@ -57,7 +58,7 @@ public abstract class Mixin_RideEvent {
     }
     //?} else {
     /*@Inject(method = "startRiding(Lnet/minecraft/world/entity/Entity;)V", at = @At("HEAD"))
-    private void polysprint$onMount(Entity entity, CallbackInfo ci) {
+    private void polysprint$onMount(@Nullable Entity entity, CallbackInfo ci) {
         // identity, not equality: only the client's own player's rides count
         @SuppressWarnings("ReferenceEquality")
         boolean isPlayer = (Object) this == Minecraft.getInstance().player;
