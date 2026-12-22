@@ -19,6 +19,11 @@
 package org.polyfrost.polysprint.client
 
 import net.minecraft.client.Minecraft
+//? if > 1.8.9 {
+import net.minecraft.client.Options
+import java.io.File
+import java.io.IOException
+//?}
 import org.polyfrost.oneconfig.api.config.v1.Config
 import org.polyfrost.oneconfig.api.config.v1.annotations.Include
 import org.polyfrost.oneconfig.api.config.v1.annotations.Keybind
@@ -28,6 +33,8 @@ import org.polyfrost.oneconfig.api.ui.v1.keybind.BindNotInScreen
 import org.polyfrost.oneconfig.api.ui.v1.keybind.KeybindHelper
 import org.polyfrost.oneconfig.api.ui.v1.keybind.KeybindManager
 import org.polyfrost.oneconfig.api.ui.v1.keybind.OneConfigKeybind
+
+private const val UNSYNCED = -1
 
 object PolySprintConfig : Config(
     "polysprint.json",
@@ -60,6 +67,14 @@ object PolySprintConfig : Config(
     @JvmField
     @Include
     var toggleSneakState = false
+
+    @JvmField
+    @Include
+    var vanillaToggleSprintSynced = UNSYNCED
+
+    @JvmField
+    @Include
+    var vanillaToggleSneakSynced = UNSYNCED
 
     @Switch(
         title = "Always Sprint",
@@ -222,6 +237,43 @@ object PolySprintConfig : Config(
         //?}
     }
 
+    //? if > 1.8.9 {
+    fun mergeVanillaToggles(options: Options, optionsFile: File) {
+        val stored = try {
+            optionsFile.readLines().associate { it.substringBefore(':') to it.substringAfter(':', "") }
+        } catch (_: IOException) {
+            return
+        }
+
+        val sprintStored = stored["toggleSprint"]?.toBooleanStrictOrNull()
+        val sneakStored = stored["toggleCrouch"]?.toBooleanStrictOrNull()
+        val sprint = mergeToggle(toggleSprint, sprintStored, vanillaToggleSprintSynced)
+        val sneak = mergeToggle(toggleSneak, sneakStored, vanillaToggleSneakSynced)
+        val sprintSynced = syncedValue(sprintStored)
+        val sneakSynced = syncedValue(sneakStored)
+        val changed = sprint != toggleSprint || sneak != toggleSneak ||
+            sprintSynced != vanillaToggleSprintSynced || sneakSynced != vanillaToggleSneakSynced
+
+        toggleSprint = sprint
+        toggleSneak = sneak
+        vanillaToggleSprintSynced = sprintSynced
+        vanillaToggleSneakSynced = sneakSynced
+        options.toggleSprint().set(sprint)
+        options.toggleCrouch().set(sneak)
+
+        if (changed) save()
+    }
+
+    private fun mergeToggle(config: Boolean, stored: Boolean?, synced: Int): Boolean =
+        if (stored == null || synced == UNSYNCED || syncedValue(stored) == synced) config else stored
+
+    private fun syncedValue(value: Boolean?): Int = when (value) {
+        null -> UNSYNCED
+        true -> 1
+        false -> 0
+    }
+    //?}
+
     fun syncToggleSprintFromVanilla(persist: Boolean = false) {
         //? if > 1.8.9 {
         val options = Minecraft.getInstance().options ?: return
@@ -230,8 +282,12 @@ object PolySprintConfig : Config(
 
         toggleSprint = vanillaToggleSprint
 
-        if (persist && changed) {
-            save()
+        if (persist) {
+            val synced = syncedValue(vanillaToggleSprint)
+            if (changed || synced != vanillaToggleSprintSynced) {
+                vanillaToggleSprintSynced = synced
+                save()
+            }
         }
         //?}
     }
@@ -244,8 +300,12 @@ object PolySprintConfig : Config(
 
         toggleSneak = vanillaToggleSneak
 
-        if (persist && changed) {
-            save()
+        if (persist) {
+            val synced = syncedValue(vanillaToggleSneak)
+            if (changed || synced != vanillaToggleSneakSynced) {
+                vanillaToggleSneakSynced = synced
+                save()
+            }
         }
         //?}
     }
