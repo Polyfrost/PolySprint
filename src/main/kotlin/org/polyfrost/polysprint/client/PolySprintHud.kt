@@ -40,6 +40,7 @@ import org.polyfrost.oneconfig.api.event.v1.eventHandler
 import org.polyfrost.oneconfig.api.hud.v1.Hud
 import org.polyfrost.oneconfig.api.hud.v1.HudManager
 import org.polyfrost.oneconfig.api.hud.v1.TextHud
+import kotlin.math.roundToInt
 
 class PolySprintHud : TextHud(
     id = "togglesprint.json",
@@ -218,7 +219,8 @@ class PolySprintHud : TextHud(
 
                 if (isFlyBoosting()) {
                     if (sb.isNotEmpty()) sb.append(' ')
-                    sb.append(config.flyBoostAmount).append(flyBoostText)
+                    // the slider sets whole numbers, but the config file can hold long fractions
+                    sb.append((config.flyBoostAmount * 100).roundToInt() / 100f).append(flyBoostText)
                 }
             }
         } else if (isRiding) {
