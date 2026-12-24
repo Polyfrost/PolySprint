@@ -196,7 +196,7 @@ class PolySprintHud : TextHud(
             }
         } else if (isRiding) {
             sb.append(riding)
-        } else if (isSneaking || (config.isEnabled && isToggleSneakEnabled && config.toggleSneakState)) {
+        } else if (isSneaking || isSneakToggleActive()) {
             if (PolySprintClient.isSneakHeld) {
                 sb.append(sneakHeld)
             } else if (config.isEnabled && isToggleSneakEnabled && config.toggleSneakState) {
