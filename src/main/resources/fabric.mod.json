@@ -30,5 +30,12 @@
         "minecraft": "${minecraft_version_range}",
         "oneconfigv1": ">=${oneconfig_version}",
         "fabric-language-kotlin": "*"
+    },
+    "custom": {
+        "modmenu": {
+            "links": {
+                "modmenu.discord": "https://discord.gg/polyfrost"
+            }
+        }
     }
 }
