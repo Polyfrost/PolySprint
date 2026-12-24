@@ -21,10 +21,9 @@ package org.polyfrost.polysprint.client
 import org.polyfrost.compose.render.PolyColor
 import org.polyfrost.compose.render.RenderContext
 
-enum class StateIcon(val size: Int, vararg rows: String) {
-    SPRINT(18),
+enum class StateIcon(vararg rows: String) {
+    SPRINT,
     SNEAK(
-        8,
         "........",
         "...##...",
         "...##...",
@@ -35,7 +34,6 @@ enum class StateIcon(val size: Int, vararg rows: String) {
         ".##..##.",
     ),
     FLY(
-        8,
         "...##...",
         "..####..",
         ".######.",

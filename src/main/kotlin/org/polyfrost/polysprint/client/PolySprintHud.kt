@@ -294,12 +294,11 @@ class PolySprintHud : TextHud(
             if (isStaticValid) hudBackground().size(staticW, staticH).padding(padInsets)
             else hudBackground().padding(padInsets)
 
-        val rowHeight = shown.maxOf { it.size } * scale
+        val size = ICON_SIZE * scale
         NodeBox(modifier = outerModifier) {
             NodeRow(gap = ICON_GAP * scale, modifier = if (isStaticValid) PolyModifier.align(alignment) else PolyModifier) {
                 for (icon in shown) {
                     if (icon.isSprite) {
-                        val size = icon.size * scale
                         NodeMcSprite(
                             SPEED_SPRITE, size, size,
                             kind = SPEED_SPRITE_KIND,
@@ -307,7 +306,7 @@ class PolySprintHud : TextHud(
                             tint = (color.argb and 0xFF000000.toInt()) or 0xFFFFFF,
                         )
                     } else {
-                        StateIconCanvas(icon, color, showShadow, scale, rowHeight)
+                        StateIconCanvas(icon, color, showShadow, scale)
                     }
                 }
             }
@@ -315,14 +314,16 @@ class PolySprintHud : TextHud(
     }
 
     @Composable
-    private fun StateIconCanvas(icon: StateIcon, color: PolyColor, shadow: Boolean, scale: Float, rowHeight: Float) {
-        val size = icon.size * scale
-        NodeCanvas(PolyModifier.size(size, rowHeight), color.chroma) { x, y, _, _ ->
-            val top = y + (rowHeight - size) / 2f
+    private fun StateIconCanvas(icon: StateIcon, color: PolyColor, shadow: Boolean, scale: Float) {
+        val size = ICON_SIZE * scale
+        val pixel = ICON_PIXEL * scale
+        NodeCanvas(PolyModifier.size(size, size), color.chroma) { x, y, _, _ ->
+            val left = x + scale
+            val top = y + scale
             if (shadow) {
-                icon.draw(this, x + scale, top + scale, scale, PolyColor(vanillaShadow(color.argb)))
+                icon.draw(this, left + scale, top + scale, pixel, PolyColor(vanillaShadow(color.argb)))
             }
-            icon.draw(this, x, top, scale, color)
+            icon.draw(this, left, top, pixel, color)
         }
     }
 
@@ -346,6 +347,10 @@ class PolySprintHud : TextHud(
     private companion object {
         const val DISPLAY_TEXT = 0
         const val ICON_GAP = 2f
+
+        // The speed sprite is 18px. The 8px pixel art is drawn at 2x with a 1px margin to match it.
+        const val ICON_SIZE = 18f
+        const val ICON_PIXEL = 2f
 
         //? if > 1.8.9 {
         const val SPEED_SPRITE = "minecraft:mob_effect/speed"
