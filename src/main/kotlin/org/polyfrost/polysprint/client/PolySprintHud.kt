@@ -224,7 +224,7 @@ class PolySprintHud : TextHud(
             }
         } else if (isRiding) {
             sb.append(riding)
-        } else if (isSneaking || (config.isEnabled && isToggleSneakEnabled && config.toggleSneakState)) {
+        } else if (isSneaking || isSneakToggleActive()) {
             if (PolySprintClient.isSneakHeld) {
                 sb.append(sneakHeld)
             } else if (config.isEnabled && isToggleSneakEnabled && config.toggleSneakState) {
@@ -270,7 +270,7 @@ class PolySprintHud : TextHud(
             if (isSprinting || (config.isEnabled && isToggleSprintEnabled && config.sprintToggled)) {
                 icons.add(StateIcon.SPRINT)
             }
-            if (isSneaking || (config.isEnabled && isToggleSneakEnabled && config.toggleSneakState)) {
+            if (isSneaking || isSneakToggleActive()) {
                 icons.add(StateIcon.SNEAK)
             }
         }

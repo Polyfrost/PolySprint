@@ -146,7 +146,7 @@ object PolySprintConfig : Config(
     @Switch(
         title = "Fly Boost",
         subcategory = "Flying",
-        description = "Enable fly boost (singleplayer only).",
+        description = "Enable fly boost in creative mode.",
     )
     var toggleFlyBoost = false
 
