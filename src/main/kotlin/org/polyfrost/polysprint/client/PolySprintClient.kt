@@ -45,6 +45,7 @@ object PolySprintClient {
         private set
     private var initialized = false
     private var sprintLastPhysicallyDown = false
+    private var sprintPressedAtNanos = 0L
     private var sneakLastPhysicallyDown = false
 
     private var lastFlying = false
@@ -122,7 +123,15 @@ object PolySprintClient {
         val flying = Minecraft.getInstance().player?.abilities?.flying == true
         if (lastFlying != flying) onFlyingChanged(flying)
 
-        if (!isFlyBoostUsingSprintKey()
+        if (isHoldSprintEnabled) {
+            // The key sprints while it is down, so a toggle waits for the release to tell a tap from a hold
+            if (sprintPhysicallyDown && !sprintLastPhysicallyDown) {
+                sprintPressedAtNanos = System.nanoTime()
+            } else if (!sprintPhysicallyDown && sprintLastPhysicallyDown
+                && System.nanoTime() - sprintPressedAtNanos < PolySprintConfig.holdSprintTapMs.toLong() * 1_000_000L
+                && !isFlyBoostUsingSprintKey()
+            ) PolySprintConfig.invertToggleSprintState()
+        } else if (!isFlyBoostUsingSprintKey()
             && isToggleSprintEnabled
             && sprintPhysicallyDown
             && !sprintLastPhysicallyDown
@@ -131,7 +140,7 @@ object PolySprintClient {
         ) PolySprintConfig.invertToggleSprintState()
 
         sprintLastPhysicallyDown = sprintPhysicallyDown
-        isSprintHeld = (!isToggleSprintEnabled || PolySprintConfig.keybindToggleSprint) && sprintPhysicallyDown
+        isSprintHeld = (!isToggleSprintEnabled || PolySprintConfig.keybindToggleSprint || isHoldSprintEnabled) && sprintPhysicallyDown
 
         if (isToggleSneakEnabled
             && sneakPhysicallyDown
