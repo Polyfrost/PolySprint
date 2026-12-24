@@ -18,10 +18,26 @@
 
 package org.polyfrost.polysprint.client
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
 import net.minecraft.client.Minecraft
+import org.polyfrost.compose.composables.NodeBox
+import org.polyfrost.compose.composables.NodeCanvas
+import org.polyfrost.compose.composables.NodeRow
+import org.polyfrost.compose.composables.PolyModifier
+import org.polyfrost.compose.composables.align
+import org.polyfrost.compose.composables.padding
+import org.polyfrost.compose.composables.size
+import org.polyfrost.compose.layout.PolyInsets
+import org.polyfrost.compose.minecraft.mc.McSpriteKind
+import org.polyfrost.compose.minecraft.mc.McSpriteRegion
+import org.polyfrost.compose.minecraft.mc.NodeMcSprite
+import org.polyfrost.compose.render.PolyColor
+import org.polyfrost.oneconfig.api.config.v1.annotations.Dropdown
 import org.polyfrost.oneconfig.api.config.v1.annotations.Include
 import org.polyfrost.oneconfig.api.config.v1.annotations.Text
 import org.polyfrost.oneconfig.api.event.v1.eventHandler
+import org.polyfrost.oneconfig.api.hud.v1.Hud
 import org.polyfrost.oneconfig.api.hud.v1.HudManager
 import org.polyfrost.oneconfig.api.hud.v1.TextHud
 import org.polyfrost.polyui.unit.fix
@@ -44,6 +60,16 @@ class PolySprintHud : TextHud(
     init {
         brackets = true
     }
+
+    @Dropdown(
+        title = "Display Mode",
+        category = "Display",
+        options = ["Text", "Icons"]
+    )
+    var displayMode = DISPLAY_TEXT
+
+    @Transient
+    private var icons = mutableStateOf(emptyList<StateIcon>())
 
     @Text(
         title = "Descending Held Text",
@@ -144,6 +170,8 @@ class PolySprintHud : TextHud(
             hiddenMigrated = true
         }
 
+        if (isReal) updateWhenChanged("displayMode")
+
         eventHandler { event: SprintStateEvent.Start ->
             when (event.type) {
                 SprintStateEvent.Type.SNEAK -> isSneaking = true
@@ -213,10 +241,97 @@ class PolySprintHud : TextHud(
             sb.append(sprintToggle)
         }
 
+        val shown = if (displayMode == DISPLAY_TEXT) {
+            emptyList()
+        } else {
+            activeIcons(config).ifEmpty { if (!hasText && HudManager.isEditing) listOf(StateIcon.SPRINT) else emptyList() }
+        }
+        if (shown != icons.value) {
+            icons.value = shown
+            contentChanged()
+        }
+
         return sb.toString()
     }
 
-    override fun shouldShow(): Boolean = hasText
+    private fun activeIcons(config: PolySprintConfig): List<StateIcon> {
+        val icons = ArrayList<StateIcon>(2)
+        if (isRiding && !isFlying) return icons
+        if (isFlying) {
+            if (isSneaking && !isJumpHeld()) {
+                icons.add(StateIcon.FLY)
+                icons.add(StateIcon.SNEAK)
+            } else {
+                if (isFlyBoosting()) return icons
+                icons.add(StateIcon.FLY)
+                if (isSprinting && config.showSprintTextWhileFlying) icons.add(StateIcon.SPRINT)
+            }
+        } else {
+            if (isSprinting || (config.isEnabled && isToggleSprintEnabled && config.sprintToggled)) {
+                icons.add(StateIcon.SPRINT)
+            }
+            if (isSneaking || isSneakToggleActive()) {
+                icons.add(StateIcon.SNEAK)
+            }
+        }
+        return icons
+    }
+
+    @Composable
+    override fun Content() {
+        val shown = icons.value
+        if (shown.isEmpty()) {
+            super.Content()
+            return
+        }
+
+        val scale = textScale
+        val color = PolyColor(textColor, textChroma, textChromaSpeed)
+
+        val padInsets = PolyInsets(padLeft, padTop, padRight, padBottom)
+        val isStaticValid = staticWidth && staticW > 0f && staticH > 0f
+        val outerModifier =
+            if (isStaticValid) hudBackground().size(staticW, staticH).padding(padInsets)
+            else hudBackground().padding(padInsets)
+
+        val size = ICON_SIZE * scale
+        NodeBox(modifier = outerModifier) {
+            NodeRow(gap = ICON_GAP * scale, modifier = if (isStaticValid) PolyModifier.align(alignment) else PolyModifier) {
+                for (icon in shown) {
+                    if (icon.isSprite) {
+                        NodeMcSprite(
+                            SPEED_SPRITE, size, size,
+                            kind = SPEED_SPRITE_KIND,
+                            region = SPEED_SPRITE_REGION,
+                            tint = (color.argb and 0xFF000000.toInt()) or 0xFFFFFF,
+                        )
+                    } else {
+                        StateIconCanvas(icon, color, showShadow, scale)
+                    }
+                }
+            }
+        }
+    }
+
+    @Composable
+    private fun StateIconCanvas(icon: StateIcon, color: PolyColor, shadow: Boolean, scale: Float) {
+        val size = ICON_SIZE * scale
+        val pixel = ICON_PIXEL * scale
+        NodeCanvas(PolyModifier.size(size, size), color.chroma) { x, y, _, _ ->
+            val left = x + scale
+            val top = y + scale
+            if (shadow) {
+                icon.draw(this, left + scale, top + scale, pixel, PolyColor(vanillaShadow(color.argb)))
+            }
+            icon.draw(this, left, top, pixel, color)
+        }
+    }
+
+    override fun clone(): Hud = (super.clone() as PolySprintHud).also {
+        it.icons = mutableStateOf(emptyList())
+    }
+
+    override fun shouldShow(): Boolean = hasText || icons.value.isNotEmpty()
 
     private fun isJumpHeld(): Boolean =
         PolySprintClient.isKeyPhysicallyDown(Minecraft.getInstance().options.keyJump)
@@ -228,4 +343,25 @@ class PolySprintHud : TextHud(
     }
 
     override fun defaultPosition(): Pair<Float, Float> = 10f to 10f
+
+    private companion object {
+        const val DISPLAY_TEXT = 0
+        const val ICON_GAP = 2f
+
+        // The speed sprite is 18px. The 8px pixel art is drawn at 2x with a 1px margin to match it.
+        const val ICON_SIZE = 18f
+        const val ICON_PIXEL = 2f
+
+        //? if > 1.8.9 {
+        const val SPEED_SPRITE = "minecraft:mob_effect/speed"
+        val SPEED_SPRITE_KIND = McSpriteKind.AtlasSprite
+        val SPEED_SPRITE_REGION = McSpriteRegion.FULL
+        //?} else {
+        /*const val SPEED_SPRITE = "minecraft:textures/gui/container/inventory"
+        val SPEED_SPRITE_KIND = McSpriteKind.Texture
+        val SPEED_SPRITE_REGION = McSpriteRegion(0f, 198f, 18f, 18f, 256f, 256f)
+        *///?}
+
+        fun vanillaShadow(argb: Int): Int = (argb and 0xFCFCFC shr 2) or (argb and 0xFF000000.toInt())
+    }
 }
