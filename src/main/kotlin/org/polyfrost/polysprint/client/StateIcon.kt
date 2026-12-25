@@ -48,17 +48,10 @@ enum class StateIcon(vararg rows: String) {
 
     private val runs: IntArray = buildList {
         rows.forEachIndexed { row, line ->
-            var col = 0
-            while (col < line.length) {
-                if (line[col] != '#') {
-                    col++
-                    continue
-                }
-                val start = col
-                while (col < line.length && line[col] == '#') col++
-                add(start)
+            for (run in Regex("#+").findAll(line)) {
+                add(run.range.first)
                 add(row)
-                add(col - start)
+                add(run.value.length)
             }
         }
     }.toIntArray()
