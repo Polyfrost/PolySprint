@@ -69,7 +69,7 @@ fun isSprintToggleActive(): Boolean {
 
 fun isSneakToggleActive(): Boolean {
     return !isScreenOpen() && PolySprintConfig.isEnabled &&
-            isToggleSneakEnabled && PolySprintConfig.toggleSneakState
+        isToggleSneakEnabled && PolySprintConfig.toggleSneakState
 }
 
 // Vanilla releases the sprint and sneak toggles while a screen is open and restores them once it closes,
