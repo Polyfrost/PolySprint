@@ -35,3 +35,7 @@ PolySprint needs [OneConfig](https://modrinth.com/mod/oneconfig) and Fabric Lang
 
 - Report bugs and ask questions on the [Polyfrost Discord](https://discord.gg/polyfrost).
 - Check [Polyfrost Status](https://status.polyfrost.org/) if a Polyfrost service is down.
+
+## License
+
+PolySprint is licensed under the [GNU AGPL 3.0 or later](LICENSE).
