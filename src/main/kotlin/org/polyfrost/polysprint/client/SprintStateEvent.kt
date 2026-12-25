@@ -26,7 +26,6 @@ sealed interface SprintStateEvent : Event {
 
     enum class Type {
         SPRINT,
-        RIDE,
         SNEAK,
         FLY
     }

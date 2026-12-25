@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Dedicated servers now ignore the mod instead of failing to start because OneConfig is missing
+- The HUD now shows the riding text on Minecraft 1.21.1 and newer
 
 ## [1.3.9] - 2026-12-24
 
