@@ -182,7 +182,7 @@ class PolySprintHud : TextHud(
             }
 
             updateAndRecalculate()
-        }.register()
+        }
 
         eventHandler { event: SprintStateEvent.End ->
             when (event.type) {
@@ -192,7 +192,7 @@ class PolySprintHud : TextHud(
             }
 
             updateAndRecalculate()
-        }.register()
+        }
     }
 
     override fun getText(): String? {

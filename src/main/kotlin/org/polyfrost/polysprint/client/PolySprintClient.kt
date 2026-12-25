@@ -56,19 +56,19 @@ object PolySprintClient {
 
         eventHandler { _: KeyInputEvent ->
             processInput()
-        }.register()
+        }
 
         eventHandler { _: MouseInputEvent ->
             processInput()
-        }.register()
+        }
 
         eventHandler { event: SprintStateEvent.Start ->
             if (event.type == SprintStateEvent.Type.FLY) onFlyingChanged(true)
-        }.register()
+        }
 
         eventHandler { event: SprintStateEvent.End ->
             if (event.type == SprintStateEvent.Type.FLY) onFlyingChanged(false)
-        }.register()
+        }
 
         CommandManager.register(
             CommandManager.literal(PolySprintConstants.ID).executes {
