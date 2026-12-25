@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Dedicated servers now ignore the mod instead of failing to start because OneConfig is missing
 - The HUD now shows the riding text on Minecraft 1.21.1 and newer
 - Toggle Sprint now shows as off in the HUD while a screen is open, like Toggle Sneak
+- The `/polysprint` command now keeps the settings open instead of chat closing them right away
 
 ## [1.3.9] - 2026-12-24
 

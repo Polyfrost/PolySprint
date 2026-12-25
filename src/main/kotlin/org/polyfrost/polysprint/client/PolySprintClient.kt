@@ -30,7 +30,7 @@ import org.polyfrost.oneconfig.api.event.v1.eventHandler
 import org.polyfrost.oneconfig.api.event.v1.events.KeyInputEvent
 import org.polyfrost.oneconfig.api.event.v1.events.MouseInputEvent
 import org.polyfrost.oneconfig.api.hud.v1.HudManager
-import org.polyfrost.oneconfig.utils.v1.dsl.createScreen
+import org.polyfrost.oneconfig.utils.v1.dsl.openUI
 import org.polyfrost.polysprint.PolySprintConstants
 import org.polyfrost.polysprint.client.isFlyBoostEnabled
 //? if = 1.8.9 {
@@ -73,11 +73,7 @@ object PolySprintClient {
         CommandManager.register(
             CommandManager.literal(PolySprintConstants.ID).executes {
                 PolySprintConfig.syncTogglesFromVanilla()
-                //? if >=26.2 {
-                Minecraft.getInstance().setScreenAndShow(PolySprintConfig.createScreen())
-                //?} else {
-                /*Minecraft.getInstance().setScreen(PolySprintConfig.createScreen())
-                *///?}
+                PolySprintConfig.openUI()
                 1
             }
         )
