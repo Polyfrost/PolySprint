@@ -27,7 +27,7 @@ You can use `/polysprint` to open your settings.
 ## Supported versions
 
 - Minecraft 1.8.9 on Ornithe.
-- Minecraft 1.21.1, 1.21.11, and 26.1-26.3 on Fabric.
+- Minecraft 1.21.1, 1.21.11, and 26.1-26.4 on Fabric.
 
 PolySprint needs [OneConfig](https://modrinth.com/mod/oneconfig) and Fabric Language Kotlin. The Fabric builds also need Fabric API.
 
@@ -35,3 +35,7 @@ PolySprint needs [OneConfig](https://modrinth.com/mod/oneconfig) and Fabric Lang
 
 - Report bugs and ask questions on the [Polyfrost Discord](https://discord.gg/polyfrost).
 - Check [Polyfrost Status](https://status.polyfrost.org/) if a Polyfrost service is down.
+
+## License
+
+PolySprint is licensed under the [GNU AGPL 3.0 or later](LICENSE).
