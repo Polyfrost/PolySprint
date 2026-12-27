@@ -36,23 +36,23 @@ object PolySprintConfig : Config(
     Category.COMBAT
 ) {
     @JvmStatic
-    @Switch(title = "Enabled")
+    @Switch(title = "polysprint.config.isEnabled")
     var isEnabled = true
 
     @Switch(
-        title = "Enable Toggle Sprint",
-        subcategory = "Toggle Sprint"
+        title = "polysprint.config.toggleSprint",
+        subcategory = "polysprint.config.subcategory.toggle-sprint"
     )
     var toggleSprint = true
 
     @Switch(
-        title = "Enable Toggle Sneak",
-        subcategory = "Toggle Sneak"
+        title = "polysprint.config.toggleSneak",
+        subcategory = "polysprint.config.subcategory.toggle-sneak"
     )
     var toggleSneak = false
 
     @JvmStatic
-    @Switch(title = "Disable W-Tap Sprint")
+    @Switch(title = "polysprint.config.disableWTapSprint")
     var disableWTapSprint = false
 
     @JvmField
@@ -64,8 +64,8 @@ object PolySprintConfig : Config(
     var toggleSneakState = false
 
     @Switch(
-        title = "Always Sprint",
-        subcategory = "Toggle Sprint"
+        title = "polysprint.config.alwaysSprint",
+        subcategory = "polysprint.config.subcategory.toggle-sprint"
     )
     var alwaysSprint = false
 
@@ -73,9 +73,9 @@ object PolySprintConfig : Config(
         get() = toggleSprintState || alwaysSprint
 
     @Switch(
-        title = "Separate Keybind for Toggle Sprint",
-        subcategory = "Toggle Sprint",
-        description = "Use a separate keybind for Toggle Sprint."
+        title = "polysprint.config.keybindToggleSprint",
+        subcategory = "polysprint.config.subcategory.toggle-sprint",
+        description = "polysprint.config.keybindToggleSprint.description"
     )
     var keybindToggleSprint = false
 
@@ -90,22 +90,22 @@ object PolySprintConfig : Config(
     }
 
     @Keybind(
-        title = "Toggle Sprint Keybind",
-        subcategory = "Toggle Sprint"
+        title = "polysprint.config.keybindToggleSprintKey",
+        subcategory = "polysprint.config.subcategory.toggle-sprint"
     )
     var keybindToggleSprintKey = KeybindHelper.builder().build()
 
     @Switch(
-        title = "Sprint Key Cancels Toggle",
-        subcategory = "Toggle Sprint",
-        description = "Your normal sprint key also untoggles sprinting."
+        title = "polysprint.config.sprintKeyCancelsToggle",
+        subcategory = "polysprint.config.subcategory.toggle-sprint",
+        description = "polysprint.config.sprintKeyCancelsToggle.description"
     )
     var sprintKeyCancelsToggle = false
 
     @Switch(
-        title = "Separate Keybind for Toggle Sneak",
-        subcategory = "Toggle Sneak",
-        description = "Use a separate keybind for Toggle Sneak."
+        title = "polysprint.config.keybindToggleSneak",
+        subcategory = "polysprint.config.subcategory.toggle-sneak",
+        description = "polysprint.config.keybindToggleSneak.description"
     )
     var keybindToggleSneak = false
 
@@ -118,15 +118,15 @@ object PolySprintConfig : Config(
     }
 
     @Keybind(
-        title = "Toggle Sneak Keybind",
-        subcategory = "Toggle Sneak"
+        title = "polysprint.config.keybindToggleSneakKey",
+        subcategory = "polysprint.config.subcategory.toggle-sneak"
     )
     var keybindToggleSneakKey = KeybindHelper.builder().build()
 
     @Switch(
-        title = "Sneak Key Cancels Toggle",
-        subcategory = "Toggle Sneak",
-        description = "Your normal sneak key also untoggles sneaking."
+        title = "polysprint.config.sneakKeyCancelsToggle",
+        subcategory = "polysprint.config.subcategory.toggle-sneak",
+        description = "polysprint.config.sneakKeyCancelsToggle.description"
     )
     var sneakKeyCancelsToggle = false
 
@@ -134,28 +134,28 @@ object PolySprintConfig : Config(
     private var registeredSneakKeybind: OneConfigKeybind? = null
 
     @Switch(
-        title = "Show Sprint Text while Flying",
-        subcategory = "Flying"
+        title = "polysprint.config.showSprintTextWhileFlying",
+        subcategory = "polysprint.config.subcategory.flying"
     )
     var showSprintTextWhileFlying = true
 
     @Switch(
-        title = "Unsneak on Flight Start",
-        subcategory = "Flying"
+        title = "polysprint.config.unsneakOnFlightStart",
+        subcategory = "polysprint.config.subcategory.flying"
     )
     var unsneakOnFlightStart = true
 
     @Switch(
-        title = "Fly Boost",
-        subcategory = "Flying",
-        description = "Enable fly boost in creative mode.",
+        title = "polysprint.config.toggleFlyBoost",
+        subcategory = "polysprint.config.subcategory.flying",
+        description = "polysprint.config.toggleFlyBoost.description",
     )
     var toggleFlyBoost = false
 
     @JvmStatic
     @Slider(
-        title = "Fly Boost Amount",
-        subcategory = "Flying",
+        title = "polysprint.config.flyBoostAmount",
+        subcategory = "polysprint.config.subcategory.flying",
         min = 1.0F,
         max = 10.0F,
         step = 1.0F

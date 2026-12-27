@@ -62,9 +62,9 @@ class PolySprintHud : TextHud(
     }
 
     @Dropdown(
-        title = "Display Mode",
-        category = "Display",
-        options = ["Text", "Icons"]
+        title = "polysprint.config.displayMode",
+        category = "polysprint.config.category.display",
+        options = ["polysprint.config.displayMode.option.text", "polysprint.config.displayMode.option.icons"]
     )
     var displayMode = DISPLAY_TEXT
 
@@ -72,86 +72,86 @@ class PolySprintHud : TextHud(
     private var icons = mutableStateOf(emptyList<StateIcon>())
 
     @Text(
-        title = "Descending Held Text",
-        category = "Display",
-        subcategory = "Text"
+        title = "polysprint.config.descendingHeld",
+        category = "polysprint.config.category.display",
+        subcategory = "polysprint.config.subcategory.text"
     )
     var descendingHeld = "Descending (key held)"
 
     @Text(
-        title = "Descending Toggled Text",
-        category = "Display",
-        subcategory = "Text"
+        title = "polysprint.config.descendingToggled",
+        category = "polysprint.config.category.display",
+        subcategory = "polysprint.config.subcategory.text"
     )
     var descendingToggled = "Descending (toggled)"
 
     @Text(
-        title = "Descending Text",
-        category = "Display",
-        subcategory = "Text"
+        title = "polysprint.config.descending",
+        category = "polysprint.config.category.display",
+        subcategory = "polysprint.config.subcategory.text"
     )
     var descending = "Descending (vanilla)"
 
     @Text(
-        title = "Flying Text",
-        category = "Display",
-        subcategory = "Text"
+        title = "polysprint.config.flying",
+        category = "polysprint.config.category.display",
+        subcategory = "polysprint.config.subcategory.text"
     )
     var flying = "Flying"
 
     @Text(
-        title = "Fly Boost Text",
-        category = "Display",
-        subcategory = "Text"
+        title = "polysprint.config.flyBoostText",
+        category = "polysprint.config.category.display",
+        subcategory = "polysprint.config.subcategory.text"
     )
     var flyBoostText = "x boost"
 
     @Text(
-        title = "Riding Text",
-        category = "Display",
-        subcategory = "Text"
+        title = "polysprint.config.riding",
+        category = "polysprint.config.category.display",
+        subcategory = "polysprint.config.subcategory.text"
     )
     var riding = "Riding"
 
     @Text(
-        title = "Sneak Held Text",
-        category = "Display",
-        subcategory = "Text"
+        title = "polysprint.config.sneakHeld",
+        category = "polysprint.config.category.display",
+        subcategory = "polysprint.config.subcategory.text"
     )
     var sneakHeld = "Sneaking (key held)"
 
     @Text(
-        title = "Sneak Toggle Text",
-        category = "Display",
-        subcategory = "Text"
+        title = "polysprint.config.sneakToggle",
+        category = "polysprint.config.category.display",
+        subcategory = "polysprint.config.subcategory.text"
     )
     var sneakToggle = "Sneaking (toggled)"
 
     @Text(
-        title = "Sneaking Text",
-        category = "Display",
-        subcategory = "Text"
+        title = "polysprint.config.sneak",
+        category = "polysprint.config.category.display",
+        subcategory = "polysprint.config.subcategory.text"
     )
     var sneak = "Sneaking (vanilla)"
 
     @Text(
-        title = "Sprint Held Text",
-        category = "Display",
-        subcategory = "Text"
+        title = "polysprint.config.sprintHeld",
+        category = "polysprint.config.category.display",
+        subcategory = "polysprint.config.subcategory.text"
     )
     var sprintHeld = "Sprinting (key held)"
 
     @Text(
-        title = "Sprint Toggle Text",
-        category = "Display",
-        subcategory = "Text"
+        title = "polysprint.config.sprintToggle",
+        category = "polysprint.config.category.display",
+        subcategory = "polysprint.config.subcategory.text"
     )
     var sprintToggle = "Sprinting (toggled)"
 
     @Text(
-        title = "Sprinting Text",
-        category = "Display",
-        subcategory = "Text"
+        title = "polysprint.config.sprint",
+        category = "polysprint.config.category.display",
+        subcategory = "polysprint.config.subcategory.text"
     )
     var sprint = "Sprinting (vanilla)"
 
