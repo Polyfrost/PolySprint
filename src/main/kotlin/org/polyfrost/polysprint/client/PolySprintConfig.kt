@@ -21,11 +21,9 @@ package org.polyfrost.polysprint.client
 import net.minecraft.client.Minecraft
 //? if > 1.8.9 {
 import net.minecraft.client.Options
-import java.io.File
-import java.io.IOException
+import org.polyfrost.oneconfig.api.config.v1.Tree
 //?}
 import org.polyfrost.oneconfig.api.config.v1.Config
-import org.polyfrost.oneconfig.api.config.v1.ConfigManager
 import org.polyfrost.oneconfig.api.config.v1.annotations.Include
 import org.polyfrost.oneconfig.api.config.v1.annotations.Keybind
 import org.polyfrost.oneconfig.api.config.v1.annotations.Slider
@@ -146,7 +144,7 @@ object PolySprintConfig : Config(
 
     //? if > 1.8.9 {
     // Without a stored config the toggles hold code defaults, which must not replace the vanilla values
-    private var storedBeforeLaunch = false
+    private var loadedFromDisk = false
     //?}
 
     private var registeredSprintKeybind: OneConfigKeybind? = null
@@ -211,9 +209,20 @@ object PolySprintConfig : Config(
         addCallback("keybindToggleSneakKey") { refreshSneakKeybind() }
     }
 
+    //? if > 1.8.9 {
+    override fun makeTree(): Tree {
+        loadedFromDisk = false
+        // Loading a stored value fires this even when it equals the default, a missing or corrupt config never does
+        return super.makeTree().also { tree ->
+            tree.getProp("toggleSprint").addCallback { _ ->
+                loadedFromDisk = true
+                false
+            }
+        }
+    }
+    //?}
+
     override fun initialize(byConfigManager: Boolean) {
-        //? if > 1.8.9
-        if (tree == null) storedBeforeLaunch = ConfigManager.active().folder.resolve(id).toFile().exists()
         super.initialize(byConfigManager)
         refreshSprintKeybind()
         refreshSneakKeybind()
@@ -247,25 +256,13 @@ object PolySprintConfig : Config(
     }
 
     //? if > 1.8.9 {
-    fun mergeVanillaToggles(options: Options, optionsFile: File) {
-        val stored = try {
-            if (optionsFile.exists()) optionsFile.readLines() else emptyList()
-        } catch (_: IOException) {
-            return
-        }.associate { it.substringBefore(':') to it.substringAfter(':', "") }
-
-        val sprintStored = stored["toggleSprint"]?.toBooleanStrictOrNull()
-        val sneakStored = stored["toggleCrouch"]?.toBooleanStrictOrNull()
-        val sprint = if (storedBeforeLaunch) {
-            mergeToggle(toggleSprint, sprintStored, vanillaToggleSprintSynced)
-        } else {
-            options.toggleSprint().get()
-        }
-        val sneak = if (storedBeforeLaunch) {
-            mergeToggle(toggleSneak, sneakStored, vanillaToggleSneakSynced)
-        } else {
-            options.toggleCrouch().get()
-        }
+    fun mergeVanillaToggles(options: Options, hasToggleSprint: Boolean, hasToggleCrouch: Boolean) {
+        val vanillaSprint = options.toggleSprint().get()
+        val vanillaSneak = options.toggleCrouch().get()
+        val sprintStored = vanillaSprint.takeIf { hasToggleSprint }
+        val sneakStored = vanillaSneak.takeIf { hasToggleCrouch }
+        val sprint = if (loadedFromDisk) mergeToggle(toggleSprint, sprintStored, vanillaToggleSprintSynced) else vanillaSprint
+        val sneak = if (loadedFromDisk) mergeToggle(toggleSneak, sneakStored, vanillaToggleSneakSynced) else vanillaSneak
         val sprintSynced = syncedValue(sprintStored)
         val sneakSynced = syncedValue(sneakStored)
         val changed = sprint != toggleSprint || sneak != toggleSneak ||

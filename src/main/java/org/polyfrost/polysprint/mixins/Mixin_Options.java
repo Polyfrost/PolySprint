@@ -22,9 +22,9 @@ import net.minecraft.client.Options;
 import org.polyfrost.polysprint.client.PolySprintClient;
 import org.spongepowered.asm.mixin.Mixin;
 //? if > 1.8.9 {
-import java.io.File;
-import org.spongepowered.asm.mixin.Final;
-import org.spongepowered.asm.mixin.Shadow;
+import net.minecraft.nbt.CompoundTag;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 //?}
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -33,13 +33,24 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(Options.class)
 public class Mixin_Options {
     //? if > 1.8.9 {
-    @Shadow
-    @Final
-    private File optionsFile;
+    @Unique
+    private boolean polySprint$hasToggleSprint;
+
+    @Unique
+    private boolean polySprint$hasToggleCrouch;
+
+    @Inject(method = "dataFix", at = @At("RETURN"))
+    private void polySprint$findToggleOptions(CompoundTag tag, CallbackInfoReturnable<CompoundTag> cir) {
+        CompoundTag stored = cir.getReturnValue();
+        polySprint$hasToggleSprint = stored.contains("toggleSprint");
+        polySprint$hasToggleCrouch = stored.contains("toggleCrouch");
+    }
 
     @Inject(method = "load", at = @At("RETURN"))
     private void polySprint$mergeToggleOptions(CallbackInfo ci) {
-        PolySprintClient.onVanillaOptionsLoaded((Options) (Object) this, optionsFile);
+        PolySprintClient.onVanillaOptionsLoaded((Options) (Object) this, polySprint$hasToggleSprint, polySprint$hasToggleCrouch);
+        polySprint$hasToggleSprint = false;
+        polySprint$hasToggleCrouch = false;
     }
     //?}
 

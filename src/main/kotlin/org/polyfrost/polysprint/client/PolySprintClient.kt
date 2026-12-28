@@ -35,7 +35,6 @@ import org.polyfrost.polysprint.PolySprintConstants
 import org.polyfrost.polysprint.client.isFlyBoostEnabled
 //? if > 1.8.9 {
 import net.minecraft.client.Options
-import java.io.File
 //?}
 //? if = 1.8.9 {
 /*import org.lwjgl.input.Keyboard
@@ -96,12 +95,12 @@ object PolySprintClient {
 
     //? if > 1.8.9 {
     @JvmStatic
-    fun onVanillaOptionsLoaded(options: Options, optionsFile: File) {
+    fun onVanillaOptionsLoaded(options: Options, hasToggleSprint: Boolean, hasToggleCrouch: Boolean) {
         if (!initialized) {
             return
         }
 
-        PolySprintConfig.mergeVanillaToggles(options, optionsFile)
+        PolySprintConfig.mergeVanillaToggles(options, hasToggleSprint, hasToggleCrouch)
     }
     //?}
 
