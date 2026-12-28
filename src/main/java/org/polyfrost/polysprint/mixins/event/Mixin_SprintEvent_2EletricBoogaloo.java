@@ -30,8 +30,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(LivingEntity.class)
 public class Mixin_SprintEvent_2EletricBoogaloo {
     @Inject(method = "setSprinting", at = @At("HEAD"))
-    private void onSetSprinting(boolean sprinting, CallbackInfo ci) {
-        if ((Object) this != Minecraft.getInstance().player) {
+    private void polysprint$onSetSprinting(boolean sprinting, CallbackInfo ci) {
+        // identity, not equality: only the client's own player drives the sprint state
+        @SuppressWarnings("ReferenceEquality")
+        boolean isPlayer = (Object) this == Minecraft.getInstance().player;
+        if (!isPlayer) {
             return;
         }
 

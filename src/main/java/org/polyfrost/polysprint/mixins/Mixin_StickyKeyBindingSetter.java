@@ -19,6 +19,7 @@
 package org.polyfrost.polysprint.mixins;
 
 //? if > 1.8.9 {
+import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
@@ -27,8 +28,6 @@ import org.polyfrost.polysprint.client.PolySprintConfig;
 import org.polyfrost.polysprint.client.StickyKeyBindingSetter;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ToggleKeyMapping.class)
 public abstract class Mixin_StickyKeyBindingSetter extends KeyMapping implements StickyKeyBindingSetter {
@@ -47,30 +46,21 @@ public abstract class Mixin_StickyKeyBindingSetter extends KeyMapping implements
         super.setDown(value);
     }
 
-    @Inject(method = "setDown", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/KeyMapping;setDown(Z)V", ordinal = 0), cancellable = true)
-    private void onSetDown(boolean bl, CallbackInfo ci) {
+    @WrapWithCondition(method = "setDown", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/KeyMapping;setDown(Z)V", ordinal = 0))
+    private boolean polysprint$toggleUnlessOwned(KeyMapping instance, boolean down) {
         if (!PolySprintConfig.isEnabled()) {
-            return;
+            return true;
         }
 
         Options options = Minecraft.getInstance().options;
         if (options == null) {
-            return;
+            return true;
         }
 
-        // Other ToggleKeyMappings such as the vanilla Attack and Use toggles must keep native behavior
-        if (this != options.keySprint && this != options.keyShift) {
-            return;
-        }
-
-        ci.cancel();
+        // identity, not equality: other ToggleKeyMappings such as the vanilla Attack and Use toggles must keep native behavior
+        @SuppressWarnings("ReferenceEquality")
+        boolean owned = this == options.keySprint || this == options.keyShift;
+        return !owned;
     }
 }
-//?} else {
-/*import net.minecraft.SharedConstants;
-import org.spongepowered.asm.mixin.Mixin;
-
-@Mixin(SharedConstants.class)
-public abstract class Mixin_StickyKeyBindingSetter {
-}
-*///?}
+//?}

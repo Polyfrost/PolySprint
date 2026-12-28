@@ -64,7 +64,12 @@ fun isSprintingToggled(keyBinding: KeyMapping, original: Boolean): Boolean {
 
 fun isSprintToggleActive(): Boolean {
     return !isScreenOpen() && PolySprintConfig.isEnabled &&
-            isToggleSprintEnabled && PolySprintConfig.sprintToggled
+        isToggleSprintEnabled && PolySprintConfig.sprintToggled
+}
+
+fun isSneakToggleActive(): Boolean {
+    return !isScreenOpen() && PolySprintConfig.isEnabled &&
+        isToggleSneakEnabled && PolySprintConfig.toggleSneakState
 }
 
 // Vanilla releases the sprint and sneak toggles while a screen is open and restores them once it closes,
@@ -100,10 +105,8 @@ fun isSneakingToggled(keyBinding: KeyMapping, wrapped: Boolean): Boolean {
         return true
     }
 
-    return !isScreenOpen() && PolySprintConfig.isEnabled &&
-        isToggleSneakEnabled && PolySprintConfig.toggleSneakState
+    return isSneakToggleActive()
 }
-
 
 fun isFlyBoostEnabled(): Boolean {
     val client = Minecraft.getInstance()

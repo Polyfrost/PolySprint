@@ -42,7 +42,8 @@ object PolySprintConfig : Config(
     "PolySprint",
     Category.COMBAT
 ) {
-    @JvmStatic @Switch(title = "Enabled")
+    @JvmStatic
+    @Switch(title = "Enabled")
     var isEnabled = true
 
     @Switch(
@@ -57,7 +58,8 @@ object PolySprintConfig : Config(
     )
     var toggleSneak = false
 
-    @JvmStatic @Switch(title = "Disable W-Tap Sprint")
+    @JvmStatic
+    @Switch(title = "Disable W-Tap Sprint")
     var disableWTapSprint = false
 
     @JvmField
@@ -165,7 +167,8 @@ object PolySprintConfig : Config(
     )
     var toggleFlyBoost = false
 
-    @JvmStatic @Slider(
+    @JvmStatic
+    @Slider(
         title = "Fly Boost Amount",
         subcategory = "Flying",
         min = 1.0F,

@@ -32,7 +32,7 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(ClientPacketListener.class)
 public abstract class Mixin_FlyEvent {
     @WrapOperation(method = "handlePlayerAbilities", at = @At(value = "FIELD", target = "Lnet/minecraft/world/entity/player/Abilities;flying:Z", opcode = Opcodes.PUTFIELD))
-    private void onSetFlying(Abilities instance, boolean state, Operation<Void> original) {
+    private void polysprint$onSetFlying(Abilities instance, boolean state, Operation<Void> original) {
         boolean changed = instance.flying != state;
         original.call(instance, state);
         if (!changed) return;

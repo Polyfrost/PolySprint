@@ -30,7 +30,7 @@ import org.polyfrost.oneconfig.api.event.v1.eventHandler
 import org.polyfrost.oneconfig.api.event.v1.events.KeyInputEvent
 import org.polyfrost.oneconfig.api.event.v1.events.MouseInputEvent
 import org.polyfrost.oneconfig.api.hud.v1.HudManager
-import org.polyfrost.oneconfig.utils.v1.dsl.createScreen
+import org.polyfrost.oneconfig.utils.v1.dsl.openUI
 import org.polyfrost.polysprint.PolySprintConstants
 import org.polyfrost.polysprint.client.isFlyBoostEnabled
 //? if > 1.8.9 {
@@ -60,29 +60,27 @@ object PolySprintClient {
 
         eventHandler { _: KeyInputEvent ->
             processInput()
-        }.register()
+        }
 
         eventHandler { _: MouseInputEvent ->
             processInput()
-        }.register()
+        }
 
         eventHandler { event: SprintStateEvent.Start ->
             if (event.type == SprintStateEvent.Type.FLY) onFlyingChanged(true)
-        }.register()
+        }
 
         eventHandler { event: SprintStateEvent.End ->
             if (event.type == SprintStateEvent.Type.FLY) onFlyingChanged(false)
-        }.register()
+        }
 
-        CommandManager.register(CommandManager.literal(PolySprintConstants.ID).executes {
-            PolySprintConfig.syncTogglesFromVanilla()
-            //? if >=26.2 {
-            Minecraft.getInstance().setScreenAndShow(PolySprintConfig.createScreen())
-            //?} else {
-            /*Minecraft.getInstance().setScreen(PolySprintConfig.createScreen())
-            *///?}
-            1
-        })
+        CommandManager.register(
+            CommandManager.literal(PolySprintConstants.ID).executes {
+                PolySprintConfig.syncTogglesFromVanilla()
+                PolySprintConfig.openUI()
+                1
+            }
+        )
 
         initialized = true
     }
@@ -137,22 +135,26 @@ object PolySprintClient {
         val flying = Minecraft.getInstance().player?.abilities?.flying == true
         if (lastFlying != flying) onFlyingChanged(flying)
 
-        if (!isFlyBoostUsingSprintKey()
-            && isToggleSprintEnabled
-            && sprintPhysicallyDown
-            && !sprintLastPhysicallyDown
-            && (!PolySprintConfig.keybindToggleSprint
-                || (PolySprintConfig.sprintKeyCancelsToggle && PolySprintConfig.toggleSprintState))
+        if (!isFlyBoostUsingSprintKey() &&
+            isToggleSprintEnabled &&
+            sprintPhysicallyDown &&
+            !sprintLastPhysicallyDown &&
+            (
+                !PolySprintConfig.keybindToggleSprint ||
+                    (PolySprintConfig.sprintKeyCancelsToggle && PolySprintConfig.toggleSprintState)
+                )
         ) PolySprintConfig.invertToggleSprintState()
 
         sprintLastPhysicallyDown = sprintPhysicallyDown
         isSprintHeld = (!isToggleSprintEnabled || PolySprintConfig.keybindToggleSprint) && sprintPhysicallyDown
 
-        if (isToggleSneakEnabled
-            && sneakPhysicallyDown
-            && !sneakLastPhysicallyDown
-            && (!PolySprintConfig.keybindToggleSneak
-                || (PolySprintConfig.sneakKeyCancelsToggle && PolySprintConfig.toggleSneakState))
+        if (isToggleSneakEnabled &&
+            sneakPhysicallyDown &&
+            !sneakLastPhysicallyDown &&
+            (
+                !PolySprintConfig.keybindToggleSneak ||
+                    (PolySprintConfig.sneakKeyCancelsToggle && PolySprintConfig.toggleSneakState)
+                )
         ) PolySprintConfig.invertToggleSneakState()
 
         sneakLastPhysicallyDown = sneakPhysicallyDown
@@ -173,6 +175,7 @@ object PolySprintClient {
             *///?}
                 //? if >= 26.3 {
                 InputConstants.isKeyDown(key.value)
+
                 //?} elif >= 1.21.10 {
                 /*InputConstants.isKeyDown(Minecraft.getInstance().window, key.value)
                 *///?} else {
@@ -188,7 +191,9 @@ object PolySprintClient {
                 /*GLFW.glfwGetMouseButton(Minecraft.getInstance().window.window, key.value) == GLFW.GLFW_PRESS
                 *///?}
 
-            else -> false
+            // Mojang's nullness annotations only cover the key type from 1.21.11
+            //? if < 1.21.11
+            //null -> false
         }
         //?} else {
         /*return if (keyCode < 0) {
