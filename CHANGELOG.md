@@ -22,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The HUD now shows the riding text on Minecraft 1.21.1 and newer
 - Toggle Sprint now shows as off in the HUD while a screen is open, like Toggle Sneak
 - The `/polysprint` command now keeps the settings open instead of chat closing them right away
+- Toggle Sprint and Toggle Sneak no longer turn off after switching between 1.8.9 and newer Minecraft versions
 
 ## [1.3.9] - 2026-12-24
 

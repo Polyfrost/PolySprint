@@ -19,6 +19,10 @@
 package org.polyfrost.polysprint.client
 
 import net.minecraft.client.Minecraft
+//? if > 1.8.9 {
+import net.minecraft.client.Options
+import org.polyfrost.oneconfig.api.config.v1.Tree
+//?}
 import org.polyfrost.oneconfig.api.config.v1.Config
 import org.polyfrost.oneconfig.api.config.v1.annotations.Include
 import org.polyfrost.oneconfig.api.config.v1.annotations.Keybind
@@ -62,6 +66,14 @@ object PolySprintConfig : Config(
     @JvmField
     @Include
     var toggleSneakState = false
+
+    @JvmField
+    @Include
+    var vanillaToggleSprintSynced = UNSYNCED
+
+    @JvmField
+    @Include
+    var vanillaToggleSneakSynced = UNSYNCED
 
     @Switch(
         title = "Always Sprint",
@@ -130,6 +142,11 @@ object PolySprintConfig : Config(
     )
     var sneakKeyCancelsToggle = false
 
+    //? if > 1.8.9 {
+    // Without a stored config the toggles hold code defaults, which must not replace the vanilla values
+    private var loadedFromDisk = false
+    //?}
+
     private var registeredSprintKeybind: OneConfigKeybind? = null
     private var registeredSneakKeybind: OneConfigKeybind? = null
 
@@ -192,6 +209,19 @@ object PolySprintConfig : Config(
         addCallback("keybindToggleSneakKey") { refreshSneakKeybind() }
     }
 
+    //? if > 1.8.9 {
+    override fun makeTree(): Tree {
+        loadedFromDisk = false
+        // Loading a stored value fires this even when it equals the default, a missing or corrupt config never does
+        return super.makeTree().also { tree ->
+            tree.getProp("toggleSprint").addCallback { _ ->
+                loadedFromDisk = true
+                false
+            }
+        }
+    }
+    //?}
+
     override fun initialize(byConfigManager: Boolean) {
         super.initialize(byConfigManager)
         refreshSprintKeybind()
@@ -225,6 +255,30 @@ object PolySprintConfig : Config(
         //?}
     }
 
+    //? if > 1.8.9 {
+    fun mergeVanillaToggles(options: Options, hasToggleSprint: Boolean, hasToggleCrouch: Boolean) {
+        val vanillaSprint = options.toggleSprint().get()
+        val vanillaSneak = options.toggleCrouch().get()
+        val sprintStored = vanillaSprint.takeIf { hasToggleSprint }
+        val sneakStored = vanillaSneak.takeIf { hasToggleCrouch }
+        val sprint = if (loadedFromDisk) mergeToggle(toggleSprint, sprintStored, vanillaToggleSprintSynced) else vanillaSprint
+        val sneak = if (loadedFromDisk) mergeToggle(toggleSneak, sneakStored, vanillaToggleSneakSynced) else vanillaSneak
+        val sprintSynced = syncedValue(sprintStored)
+        val sneakSynced = syncedValue(sneakStored)
+        val changed = sprint != toggleSprint || sneak != toggleSneak ||
+            sprintSynced != vanillaToggleSprintSynced || sneakSynced != vanillaToggleSneakSynced
+
+        toggleSprint = sprint
+        toggleSneak = sneak
+        vanillaToggleSprintSynced = sprintSynced
+        vanillaToggleSneakSynced = sneakSynced
+        options.toggleSprint().set(sprint)
+        options.toggleCrouch().set(sneak)
+
+        if (changed) save()
+    }
+    //?}
+
     fun syncToggleSprintFromVanilla(persist: Boolean = false) {
         //? if > 1.8.9 {
         val options = Minecraft.getInstance().options ?: return
@@ -233,8 +287,12 @@ object PolySprintConfig : Config(
 
         toggleSprint = vanillaToggleSprint
 
-        if (persist && changed) {
-            save()
+        if (persist) {
+            val synced = syncedValue(vanillaToggleSprint)
+            if (changed || synced != vanillaToggleSprintSynced) {
+                vanillaToggleSprintSynced = synced
+                save()
+            }
         }
         //?}
     }
@@ -247,8 +305,12 @@ object PolySprintConfig : Config(
 
         toggleSneak = vanillaToggleSneak
 
-        if (persist && changed) {
-            save()
+        if (persist) {
+            val synced = syncedValue(vanillaToggleSneak)
+            if (changed || synced != vanillaToggleSneakSynced) {
+                vanillaToggleSneakSynced = synced
+                save()
+            }
         }
         //?}
     }

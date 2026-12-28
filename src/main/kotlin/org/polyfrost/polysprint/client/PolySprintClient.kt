@@ -33,6 +33,9 @@ import org.polyfrost.oneconfig.api.hud.v1.HudManager
 import org.polyfrost.oneconfig.utils.v1.dsl.openUI
 import org.polyfrost.polysprint.PolySprintConstants
 import org.polyfrost.polysprint.client.isFlyBoostEnabled
+//? if > 1.8.9 {
+import net.minecraft.client.Options
+//?}
 //? if = 1.8.9 {
 /*import org.lwjgl.input.Keyboard
 import org.lwjgl.input.Mouse
@@ -89,6 +92,17 @@ object PolySprintClient {
 
         PolySprintConfig.syncTogglesFromVanilla(persist = true)
     }
+
+    //? if > 1.8.9 {
+    @JvmStatic
+    fun onVanillaOptionsLoaded(options: Options, hasToggleSprint: Boolean, hasToggleCrouch: Boolean) {
+        if (!initialized) {
+            return
+        }
+
+        PolySprintConfig.mergeVanillaToggles(options, hasToggleSprint, hasToggleCrouch)
+    }
+    //?}
 
     // The fly events already fire only on a real change, so they are acted on without consulting lastFlying,
     // which a world change can leave stale by replacing the player instead of writing over the old value
