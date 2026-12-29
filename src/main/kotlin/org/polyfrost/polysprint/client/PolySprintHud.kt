@@ -37,6 +37,7 @@ import org.polyfrost.oneconfig.api.config.v1.annotations.Dropdown
 import org.polyfrost.oneconfig.api.config.v1.annotations.Include
 import org.polyfrost.oneconfig.api.config.v1.annotations.Text
 import org.polyfrost.oneconfig.api.event.v1.eventHandler
+import org.polyfrost.oneconfig.api.event.v1.invoke.EventHandler
 import org.polyfrost.oneconfig.api.hud.v1.Hud
 import org.polyfrost.oneconfig.api.hud.v1.HudManager
 import org.polyfrost.oneconfig.api.hud.v1.TextHud
@@ -159,6 +160,8 @@ class PolySprintHud : TextHud(
 
     private var hasText = false
 
+    private var handlers = emptyList<EventHandler<*>>()
+
     @Include
     private var hiddenMigrated = false
 
@@ -174,7 +177,7 @@ class PolySprintHud : TextHud(
 
         if (isReal) updateWhenChanged("displayMode")
 
-        eventHandler { event: SprintStateEvent.Start ->
+        val startHandler = eventHandler { event: SprintStateEvent.Start ->
             when (event.type) {
                 SprintStateEvent.Type.SNEAK -> isSneaking = true
                 SprintStateEvent.Type.SPRINT -> isSprinting = true
@@ -184,7 +187,7 @@ class PolySprintHud : TextHud(
             updateAndRecalculate()
         }
 
-        eventHandler { event: SprintStateEvent.End ->
+        val endHandler = eventHandler { event: SprintStateEvent.End ->
             when (event.type) {
                 SprintStateEvent.Type.SNEAK -> isSneaking = false
                 SprintStateEvent.Type.SPRINT -> isSprinting = false
@@ -193,6 +196,14 @@ class PolySprintHud : TextHud(
 
             updateAndRecalculate()
         }
+
+        handlers = listOf(startHandler, endHandler)
+    }
+
+    override fun remove() {
+        super.remove()
+        handlers.forEach { it.unregister() }
+        handlers = emptyList()
     }
 
     override fun getText(): String? {
@@ -330,6 +341,7 @@ class PolySprintHud : TextHud(
 
     override fun clone(): Hud = (super.clone() as PolySprintHud).also {
         it.icons = mutableStateOf(emptyList())
+        it.handlers = emptyList()
     }
 
     override fun shouldShow(): Boolean = hasText || icons.value.isNotEmpty()
