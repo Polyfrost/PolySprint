@@ -28,6 +28,8 @@ import org.polyfrost.oneconfig.api.ui.v1.keybind.BindNotInScreen
 import org.polyfrost.oneconfig.api.ui.v1.keybind.KeybindHelper
 import org.polyfrost.oneconfig.api.ui.v1.keybind.KeybindManager
 import org.polyfrost.oneconfig.api.ui.v1.keybind.OneConfigKeybind
+import org.polyfrost.oneconfig.utils.v1.Multithreading
+import java.util.concurrent.atomic.AtomicBoolean
 
 object PolySprintConfig : Config(
     "polysprint.json",
@@ -234,7 +236,7 @@ object PolySprintConfig : Config(
         toggleSprint = vanillaToggleSprint
 
         if (persist && changed) {
-            save()
+            saveAsync()
         }
         //?}
     }
@@ -248,7 +250,7 @@ object PolySprintConfig : Config(
         toggleSneak = vanillaToggleSneak
 
         if (persist && changed) {
-            save()
+            saveAsync()
         }
         //?}
     }
@@ -289,7 +291,7 @@ object PolySprintConfig : Config(
         //? if > 1.8.9 {
         (Minecraft.getInstance().options.keySprint as StickyKeyBindingSetter).`polySprint$toggle`(PolySprintConfig.toggleSprintState)
         //?}
-        save()
+        saveAsync()
     }
 
     fun invertToggleSneakState() {
@@ -297,6 +299,16 @@ object PolySprintConfig : Config(
         //? if > 1.8.9 {
         (Minecraft.getInstance().options.keyShift as StickyKeyBindingSetter).`polySprint$toggle`(PolySprintConfig.toggleSneakState)
         //?}
-        save()
+        saveAsync()
+    }
+
+    private val savePending = AtomicBoolean(false)
+
+    private fun saveAsync() {
+        if (savePending.getAndSet(true)) return
+        Multithreading.submit {
+            savePending.getAndSet(false)
+            save()
+        }
     }
 }
