@@ -163,6 +163,14 @@ object PolySprintConfig : Config(
     var flyBoostAmount = 4.0F
 
     init {
+        for (option in arrayOf(
+            "disableWTapSprint", "alwaysSprint", "keybindToggleSprint", "keybindToggleSprintKey", "sprintKeyCancelsToggle",
+            "keybindToggleSneak", "keybindToggleSneakKey", "sneakKeyCancelsToggle", "unsneakOnFlightStart", "toggleFlyBoost",
+            "flyBoostAmount",
+        )) {
+            addDependency(option, "isEnabled")
+        }
+
         addDependency("keybindToggleSprint", "toggleSprint")
         addDependency("keybindToggleSprintKey", "toggleSprint")
         addDependency("keybindToggleSprintKey", "keybindToggleSprint")
