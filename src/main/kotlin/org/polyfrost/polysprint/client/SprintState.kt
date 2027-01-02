@@ -96,7 +96,7 @@ fun isSneakingToggled(keyBinding: KeyMapping, wrapped: Boolean): Boolean {
         return wrapped
     }
 
-    val held = if (PolySprintConfig.keybindToggleSneak) {
+    val held = if (PolySprintConfig.isEnabled && PolySprintConfig.keybindToggleSneak && isToggleSneakEnabled) {
         !isScreenOpen() && PolySprintClient.isKeyPhysicallyDown(keyBinding)
     } else {
         raw
